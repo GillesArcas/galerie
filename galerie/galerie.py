@@ -681,6 +681,10 @@ def date_from_name(name):
         digits = match.group(1)
         if validate_date(digits):
             return digits
+    elif match := re.search(r'(?:\D|^)(\d{8})(\d{6})(?:\D|$)', name, re.ASCII):
+        digits = match.group(1)
+        if validate_date(digits):
+            return digits
     return None
 
 
@@ -694,7 +698,7 @@ def date_from_item(filename):
 
 def time_from_name(name):
     # heuristics
-    if match := re.search(r'(?:\D|^)(\d{8})\D(\d{6})(?:\D|$)', name, re.ASCII):
+    if match := re.search(r'(?:\D|^)(\d{8})\D?(\d{6})(?:\D|$)', name, re.ASCII):
         digits = match.group(2)
         hour, minute, second = int(digits[0:2]), int(digits[2:4]), int(digits[4:6])
         if 0 <= hour < 24 and 0 <= minute < 60 and 0 <= second < 60:
