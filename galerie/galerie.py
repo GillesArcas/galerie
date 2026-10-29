@@ -35,6 +35,7 @@ import PIL
 from PIL import Image, ImageDraw, ImageChops
 from lxml import objectify
 from colorama import Fore, Style
+from icecream import ic
 
 
 USAGE = """
@@ -238,6 +239,10 @@ class Post:
 
     @classmethod
     def from_markdown(cls, post):
+        if not post:
+            # post is empty
+            return cls(date=None, text='', medias=[], ignore=False)
+
         m = re.match(r'\[(\d\d\d\d/\d\d/\d\d)\]\s*(\[ignore\])?\n*', post[0])
         if m:
             date = m.group(1).replace('/', '')
@@ -260,7 +265,7 @@ class Post:
         # remove empty lines at end
         text = re.sub(r'\n\n$', '\n', text)
 
-        medias = list()
+        medias = []
         while post and (match := re.match(r'!?\[\]\((.*)\)', post[0])):
             media = match.group(1)
             caption = None
@@ -676,8 +681,14 @@ def validate_date(datestr):
 
 
 def date_from_name(name):
+    # retrieve a date from a media filename
     # heuristics
+    # look for 8 or 14 isolated digits
     if match := re.search(r'(?:\D|^)(\d{8})(?:\D|$)', name, re.ASCII):
+        digits = match.group(1)
+        if validate_date(digits):
+            return digits
+    elif match := re.search(r'(?:\D|^)(\d{8})(\d{6})(?:\D|$)', name, re.ASCII):
         digits = match.group(1)
         if validate_date(digits):
             return digits
@@ -693,8 +704,10 @@ def date_from_item(filename):
 
 
 def time_from_name(name):
+    # retrieve a time from a media filename
     # heuristics
-    if match := re.search(r'(?:\D|^)(\d{8})\D(\d{6})(?:\D|$)', name, re.ASCII):
+    # look for 14 digits, or 8+6 digits with a separator
+    if match := re.search(r'(?:\D|^)(\d{8})\D?(\d{6})(?:\D|$)', name, re.ASCII):
         digits = match.group(2)
         hour, minute, second = int(digits[0:2]), int(digits[2:4]), int(digits[4:6])
         if 0 <= hour < 24 and 0 <= minute < 60 and 0 <= second < 60:
@@ -839,7 +852,9 @@ TkSuQmCC'''
 
 def create_thumbnail_video(args, filename, thumbname, size:(int, int), duration):
     # ffmpeg must be in path
-    delay = min(duration - 1, args.thumbnails.thumbdelay)
+    # delay = min(duration - 1, args.thumbnails.thumbdelay)
+    # delay = min(duration // 2, args.thumbnails.thumbdelay)
+    delay = min(5, args.thumbnails.thumbdelay)
     sizearg = '%dx%d' % size
     command = 'ffmpeg -y -v error -itsoffset -%d -i "%s" -vcodec mjpeg -vframes 1 -an -f rawvideo -s %s "%s"'
     command = command % (delay, filename, sizearg, thumbname)
@@ -1866,7 +1881,7 @@ def setup_part2(args):
         # check for ffmpeg and ffprobe in path
         for exe in ('ffmpeg', 'ffprobe'):
             try:
-                check_output([exe, '-version'])
+                check_output([exe, '-version'], shell=True)
             except FileNotFoundError:
                 error('File not found', exe)
 
