@@ -284,12 +284,11 @@ class Post:
         post.daterank = 1
         return post
 
-    def to_html(self, args, target='regular'):
-        if target == 'regular':
-            if args.diary:
-                return self.to_html_diary(args)
-            else:
-                return self.to_html_regular(args)
+    def to_html(self, args):
+        if args.diary:
+            return self.to_html_diary(args)
+        else:
+            return self.to_html_regular(args)
 
     def to_html_regular(self, args):
         html = []
@@ -527,20 +526,7 @@ def print_markdown(posts, title, fullname):
 # -- html printer -------------------------------------------------------------
 
 
-def compose_html_reduced(args, posts, title, target):
-    html = []
-    html.append(START % title)
-
-    for post in posts:
-        for line in post.to_html(args, target):
-            html.append(line.strip())
-        html.append('')
-
-    html.append(END)
-    return html
-
-
-def compose_html_full(args, posts, title, target):
+def compose_html_full(args, posts, title):
     html = []
     html.append(START % title)
 
@@ -554,7 +540,7 @@ def compose_html_full(args, posts, title, target):
             # html.append(BUTTONS_SCRIPTS)
 
     for post in posts:
-        for line in post.to_html(args, target):
+        for line in post.to_html(args):
             html.append(line.strip())
         html.append('')
 
@@ -572,19 +558,14 @@ def compose_html_full(args, posts, title, target):
     return html
 
 
-def print_html_to_stream(args, posts, title, stream, target):
-    if target == 'regular':
-        for line in compose_html_full(args, posts, title, target):
-            print(line, file=stream)
-    else:
-        for line in compose_html_reduced(args, posts, title, target):
-            print(line, file=stream)
+def print_html_to_stream(args, posts, title, stream):
+    for line in compose_html_full(args, posts, title):
+        print(line, file=stream)
 
 
-def print_html(args, posts, title, html_name, target='regular'):
-    assert target == 'regular'
+def print_html(args, posts, title, html_name):
     with io.StringIO() as f:
-        print_html_to_stream(args, posts, title, f, target)
+        print_html_to_stream(args, posts, title, f)
         html = f.getvalue()
 
     if html_name:
