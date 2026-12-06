@@ -1356,7 +1356,7 @@ def make_posts_from_subdir_and_date(args, dirname):
 
 def create_gallery(args):
     title, posts = make_posts(args, args.sourcedir)
-    print_html(args, posts, title, os.path.join(args.dest, args.rootname), 'regular')
+    print_html(args, posts, title, os.path.join(args.dest, args.rootname))
     if args.thumbnails.enable_purge in ('all', 'html'):
         purge_htmlfiles(args, posts)
     if args.thumbnails.enable_purge in ('all', 'thumb'):
