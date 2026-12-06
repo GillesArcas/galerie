@@ -1,4 +1,4 @@
-# D:\Gilles\Dev\journal\tests
+# D:\Gilles\Dev\galerie\tests
 
 [2000/01/01]
 

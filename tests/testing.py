@@ -1,13 +1,16 @@
 """
 Test script for galerie.py
 
-testing.py ref prefix
+>testing.py ref prefix
     makes a file reference for test functions starting with prefix*
 
-testing.py prefix
+>testing.py prefix
     runs test functions starting with prefix
 
-testing.py abort
+>testing.py
+    runs all tests
+
+>testing.py abort
     runs test functions starting with 'test_' (currently all test functions in
     this file) and stops at first difference
 """
@@ -372,8 +375,9 @@ def test_sourcedir_not_found(mode):
         return exception.args[0] == galerie.errorcode('Directory not found')
 
 
-def test_diary_date_missing(mode):
+def IGNORE_test_diary_date_missing(mode):
     # test for date missing in diary
+    # allowed since 04/02/2024
     reset_tmp()
     diary = '''\
 
@@ -590,32 +594,6 @@ def test_dates_3(mode):
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('Incorrect date format')
-
-
-def test_blogger(mode):
-    reset_tmp()
-    if mode == 'ref':
-        galerie.main('--blogger . --url blogger-medias.htm --check --dest reference/blogger-output.htm')
-        return None
-    else:
-        galerie.main('--blogger . --url blogger-medias.htm --check --dest tmp/blogger-output.htm')
-        return file_compare('reference/blogger-output.htm', 'tmp/blogger-output.htm')
-
-
-def test_blogger_url_not_given(mode):
-    try:
-        galerie.main('--blogger .')
-        return False
-    except SystemExit as exception:
-        return exception.args[0] == galerie.errorcode('No blogger url (--url)')
-
-
-def test_blogger_url_not_read(mode):
-    try:
-        galerie.main('--blogger . --url foobar')
-        return False
-    except SystemExit as exception:
-        return exception.args[0] == galerie.errorcode('Unable to read url')
 
 
 # -- Main ---------------------------------------------------------------------

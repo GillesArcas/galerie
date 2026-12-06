@@ -1,37 +1,70 @@
+<!doctype html>
 <html>
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <title>subdir</title>
-    <link rel="icon" href="favicon.ico" />
+    <link rel="icon" href="favicon.ico">
     <meta name="viewport" content="width=device-width">
     <link rel="stylesheet" href="photobox/photobox.css">
     <script src="photobox/jquery.min.js"></script>
     <script src="photobox/jquery.photobox.js"></script>
-<style type="text/css">
+<style>
     span { display:inline-table; }
  </style>
-<style type="text/css">
-    p { margin-top:0px; margin-bottom:0px; }
-    h3 { font-size: 100%; font-weight: bold; margin-top:0px; margin-bottom:0px; }
- </style>
+<style>
+body {
+  font: normal 14px Verdana, Arial, sans-serif;
+  background-color: #eeeeee;
+}
+div.main {
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 10px;
+  padding-right: 10px;
+  box-shadow: 1px 1px 3px 3px #d0d0d0;
+  background-color: white;
+}
+p { margin-top:0px; margin-bottom:0px; }
+p.text { margin-top:0px; margin-bottom:0px; padding-bottom: 5px }
+h3 { font-size: 100%; font-weight: bold; margin-top:0px; margin-bottom:0px; }
+a:link, a:visited {
+  color:#0B5394;
+  text-decoration:none;
+}
+a:hover {
+  color:#000000;
+  text-decoration:none;
+}
+ul {
+  margin: 10px;
+  padding: 0;
+}
+hr.thin {
+  border: none;
+  border-top: 1px solid #C0C0C0;
+}
+</style>
 
 </head>
 
 <body>
-<hr color="#C0C0C0" size="1" />
+<div class="main">
+<hr class="thin">
 <span style="background-color:#eee; margin-bottom: 8px; border: 1px solid #C0C0C0;">
-<a href="subdir_deeper2.htm"><img src=".thumbnails/dcim-subdir_deeper2.jpg" width="300" height="225" style="border: 1px solid #C0C0C0;" /></a>
+<a href="subdir_deeper2.htm"><img src=".thumbnails/dcim-subdir_deeper2.jpg" width="300" height="225" style="border: 1px solid #C0C0C0;"></a>
 <p style="margin-left:2px;">deeper2</p>
 </span>
 <div id="gallery-dcim-00000000-0">
-<a href="../subdir/OCT_20000108_000100.jpg"><img src=".thumbnails/dcim-subdir_OCT_20000108_000100.jpg.jpg" width="300" height="169" title="OCT_20000108_000100.jpg: 20000108 000100, dim=640x360, 0.0 MB"/></a>
-<a href="../subdir/OCT_20000108_000102.jpg"><img src=".thumbnails/dcim-subdir_OCT_20000108_000102.jpg.jpg" width="300" height="177" title="OCT_20000108_000102.jpg: 20000108 000102, dim=640x378, 0.1 MB"/></a>
+<a href="../subdir/OCT_20000108_000100.jpg"><img src=".thumbnails/dcim-subdir_OCT_20000108_000100.jpg.jpg" width="300" height="169" title="OCT_20000108_000100.jpg: 20000108 000100, dim=640x360, 0.0 MB"></a>
+<a href="../subdir/OCT_20000108_000102.jpg"><img src=".thumbnails/dcim-subdir_OCT_20000108_000102.jpg.jpg" width="300" height="177" title="OCT_20000108_000102.jpg: 20000108 000102, dim=640x378, 0.1 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
 <script>
-$('#gallery-dcim-00000000-0').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-00000000-0').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
 </script>
+</div>
 </body>
 </html>

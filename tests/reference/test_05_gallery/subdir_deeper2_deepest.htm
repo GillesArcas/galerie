@@ -1,41 +1,74 @@
+<!doctype html>
 <html>
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <title>deepest</title>
-    <link rel="icon" href="favicon.ico" />
+    <link rel="icon" href="favicon.ico">
     <meta name="viewport" content="width=device-width">
     <link rel="stylesheet" href="photobox/photobox.css">
     <script src="photobox/jquery.min.js"></script>
     <script src="photobox/jquery.photobox.js"></script>
-<style type="text/css">
+<style>
     span { display:inline-table; }
  </style>
-<style type="text/css">
-    p { margin-top:0px; margin-bottom:0px; }
-    h3 { font-size: 100%; font-weight: bold; margin-top:0px; margin-bottom:0px; }
- </style>
+<style>
+body {
+  font: normal 14px Verdana, Arial, sans-serif;
+  background-color: #eeeeee;
+}
+div.main {
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 10px;
+  padding-right: 10px;
+  box-shadow: 1px 1px 3px 3px #d0d0d0;
+  background-color: white;
+}
+p { margin-top:0px; margin-bottom:0px; }
+p.text { margin-top:0px; margin-bottom:0px; padding-bottom: 5px }
+h3 { font-size: 100%; font-weight: bold; margin-top:0px; margin-bottom:0px; }
+a:link, a:visited {
+  color:#0B5394;
+  text-decoration:none;
+}
+a:hover {
+  color:#000000;
+  text-decoration:none;
+}
+ul {
+  margin: 10px;
+  padding: 0;
+}
+hr.thin {
+  border: none;
+  border-top: 1px solid #C0C0C0;
+}
+</style>
 
 </head>
 
 <body>
+<div class="main">
 <p>Vendredi 07 janvier 2000</p>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 <div id="gallery-dcim-20000107-1">
-<a href="../subdir/deeper2/deepest/VID_20000107_000002.mp4" rel="video"><img src=".thumbnails/dcim-subdir_deeper2_deepest_VID_20000107_000002.mp4.jpg" width="300" height="146" title="VID_20000107_000002.mp4: 20000107 000002, dim=500x244, m:s=00:01, fps=10.0, 0.1 MB"/></a>
+<a href="../subdir/deeper2/deepest/VID_20000107_000002.mp4" rel="video"><img src=".thumbnails/dcim-subdir_deeper2_deepest_VID_20000107_000002.mp4.jpg" width="300" height="146" title="VID_20000107_000002.mp4: 20000107 000002, dim=500x244, m:s=00:01, fps=10.0, 0.1 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
 <p>Mercredi 12 janvier 2000</p>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 <div id="gallery-dcim-20000112-1">
-<a href="../subdir/deeper2/deepest/OCT_20000112_000004.jpg"><img src=".thumbnails/dcim-subdir_deeper2_deepest_OCT_20000112_000004.jpg.jpg" width="300" height="201" title="OCT_20000112_000004.jpg: 20000112 000004, dim=640x429, 0.1 MB"/></a>
+<a href="../subdir/deeper2/deepest/OCT_20000112_000004.jpg"><img src=".thumbnails/dcim-subdir_deeper2_deepest_OCT_20000112_000004.jpg.jpg" width="300" height="201" title="OCT_20000112_000004.jpg: 20000112 000004, dim=640x429, 0.1 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
 <script>
-$('#gallery-dcim-20000107-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-dcim-20000112-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-20000107-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-20000112-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
 </script>
+</div>
 </body>
 </html>

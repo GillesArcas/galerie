@@ -1,24 +1,56 @@
+<!doctype html>
 <html>
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <title>Test</title>
-    <link rel="icon" href="favicon.ico" />
+    <link rel="icon" href="favicon.ico">
     <meta name="viewport" content="width=device-width">
     <link rel="stylesheet" href="photobox/photobox.css">
     <script src="photobox/jquery.min.js"></script>
     <script src="photobox/jquery.photobox.js"></script>
-<style type="text/css">
+<style>
     span { display:inline-table; }
  </style>
-<style type="text/css">
-    p { margin-top:0px; margin-bottom:0px; }
-    h3 { font-size: 100%; font-weight: bold; margin-top:0px; margin-bottom:0px; }
- </style>
+<style>
+body {
+  font: normal 14px Verdana, Arial, sans-serif;
+  background-color: #eeeeee;
+}
+div.main {
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 10px;
+  padding-right: 10px;
+  box-shadow: 1px 1px 3px 3px #d0d0d0;
+  background-color: white;
+}
+p { margin-top:0px; margin-bottom:0px; }
+p.text { margin-top:0px; margin-bottom:0px; padding-bottom: 5px }
+h3 { font-size: 100%; font-weight: bold; margin-top:0px; margin-bottom:0px; }
+a:link, a:visited {
+  color:#0B5394;
+  text-decoration:none;
+}
+a:hover {
+  color:#000000;
+  text-decoration:none;
+}
+ul {
+  margin: 10px;
+  padding: 0;
+}
+hr.thin {
+  border: none;
+  border-top: 1px solid #C0C0C0;
+}
+</style>
 
 </head>
 
 <body>
+<div class="main">
 <button id="btn_full" type="button" style="position: fixed; width: 50px; top: 20px; right: 20px; background-color:white">Full</button>
 <button id="btn_blog" type="button" style="position: fixed; width: 50px; top: 40px; right: 20px; background-color:white">Diary</button>
 <button id="btn_text" type="button" style="position: fixed; width: 50px; top: 60px; right: 20px; background-color:white">Text</button>
@@ -42,122 +74,123 @@ $('#btn_blog').click(function() {
 </script>
 
 <h3>Un titre</h3>
-<p>Du texte. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+<p class="text">Du texte. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
 eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
 <h3>Un titre</h3>
-<p>Du texte sur plusieurs paragraphes. Lorem ipsum dolor sit amet, consectetur
+<p class="text">Du texte sur plusieurs paragraphes. Lorem ipsum dolor sit amet, consectetur
 adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
 aliqua.</p>
-<p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
+<p class="text">Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
 aliquip ex ea commodo consequat.</p>
 <div id="gallery-dcim-20000103-1">
-<hr color="#C0C0C0" size="1" />
-<a href="../OCT_20000103_000000.jpg"><img src=".thumbnails/dcim-OCT_20000103_000000.jpg.jpg" width="300" height="200" title="OCT_20000103_000000.jpg: 20000103 000000, dim=640x426, 0.0 MB"/></a>
+<hr class="thin">
+<a href="../OCT_20000103_000000.jpg"><img src=".thumbnails/dcim-OCT_20000103_000000.jpg.jpg" width="300" height="200" title="OCT_20000103_000000.jpg: 20000103 000000, dim=640x426, 0.0 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
-<p>Une image sans légende.</p>
+<p class="text">Une image sans légende.</p>
 <div id="gallery-blog-20000105-1">
-<a href="OCT_20000105_000000.jpg"><img src=".thumbnails/post-OCT_20000105_000000.jpg.jpg" width="400" height="250" title="OCT_20000105_000000.jpg: 20000105 000000, dim=640x400, 0.0 MB"/></a>
+<a href="OCT_20000105_000000.jpg"><img src=".thumbnails/post-OCT_20000105_000000.jpg.jpg" width="400" height="250" title="OCT_20000105_000000.jpg: 20000105 000000, dim=640x400, 0.0 MB" loading="lazy"></a>
 </div>
 <div id="gallery-dcim-20000105-1">
-<hr color="#C0C0C0" size="1" />
-<a href="../OCT_20000105_000000.jpg"><img src=".thumbnails/dcim-OCT_20000105_000000.jpg.jpg" width="300" height="188" title="OCT_20000105_000000.jpg: 20000105 000000, dim=640x400, 0.0 MB"/></a>
-<a href="../OCT_20000105_000001.jpg"><img src=".thumbnails/dcim-OCT_20000105_000001.jpg.jpg" width="300" height="200" title="OCT_20000105_000001.jpg: 20000105 000001, dim=640x426, 0.1 MB"/></a>
-<a href="../OCT_20000105_000002.jpg"><img src=".thumbnails/dcim-OCT_20000105_000002.jpg.jpg" width="300" height="224" title="OCT_20000105_000002.jpg: 20000105 000002, dim=640x477, 0.0 MB"/></a>
+<hr class="thin">
+<a href="../OCT_20000105_000000.jpg"><img src=".thumbnails/dcim-OCT_20000105_000000.jpg.jpg" width="300" height="188" title="OCT_20000105_000000.jpg: 20000105 000000, dim=640x400, 0.0 MB"></a>
+<a href="../OCT_20000105_000001.jpg"><img src=".thumbnails/dcim-OCT_20000105_000001.jpg.jpg" width="300" height="200" title="OCT_20000105_000001.jpg: 20000105 000001, dim=640x426, 0.1 MB"></a>
+<a href="../OCT_20000105_000002.jpg"><img src=".thumbnails/dcim-OCT_20000105_000002.jpg.jpg" width="300" height="224" title="OCT_20000105_000002.jpg: 20000105 000002, dim=640x477, 0.0 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
-<p>Une image avec légende.</p>
+<p class="text">Une image avec légende.</p>
 <div id="gallery-blog-20000106-1">
-<span>
-<a href="OCT_20000106_000000.jpg"><img src=.thumbnails/post-OCT_20000106_000000.jpg.jpg width="400" height="270" title="OCT_20000106_000000.jpg: 20000106 000000, dim=640x432, 0.0 MB"/></a>
+<div style="display:inline-grid; margin-bottom:5px;">
+<a href="OCT_20000106_000000.jpg"><img src=.thumbnails/post-OCT_20000106_000000.jpg.jpg width="400" height="270" title="OCT_20000106_000000.jpg: 20000106 000000, dim=640x432, 0.0 MB"></a>
 <p>Une pieuvre</p>
-</span>
+</div>
 </div>
 <div id="gallery-dcim-20000106-1">
-<hr color="#C0C0C0" size="1" />
-<a href="../OCT_20000106_000000.jpg"><img src=".thumbnails/dcim-OCT_20000106_000000.jpg.jpg" width="300" height="202" title="OCT_20000106_000000.jpg: 20000106 000000, dim=640x432, 0.0 MB"/></a>
+<hr class="thin">
+<a href="../OCT_20000106_000000.jpg"><img src=".thumbnails/dcim-OCT_20000106_000000.jpg.jpg" width="300" height="202" title="OCT_20000106_000000.jpg: 20000106 000000, dim=640x432, 0.0 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
-<p>Un deuxième enregistrement pour la même date. Seulement le premier
+<p class="text">Un deuxième enregistrement pour la même date. Seulement le premier
 enregistrement avec la même date sera associé aux médias de cette date.</p>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
-<p>Plusieurs images et deux vidéos.</p>
+<p class="text">Plusieurs images et deux vidéos.</p>
 <div id="gallery-blog-20000107-1">
-<span>
-<a href="OCT_20000107_000000.jpg"><img src=.thumbnails/post-OCT_20000107_000000.jpg.jpg width="400" height="324" title="OCT_20000107_000000.jpg: 20000107 000000, dim=640x518, 0.0 MB"/></a>
+<div style="display:inline-grid; margin-bottom:5px;">
+<a href="OCT_20000107_000000.jpg"><img src=.thumbnails/post-OCT_20000107_000000.jpg.jpg width="400" height="324" title="OCT_20000107_000000.jpg: 20000107 000000, dim=640x518, 0.0 MB"></a>
 <p>Une pieuvre</p>
-</span>
-<a href="VID_20000107_000000.mp4" rel="video"><img src=".thumbnails/post-VID_20000107_000000.mp4.jpg" width="400" height="225" title="VID_20000107_000000.mp4: 20000107 000000, dim=480x270, m:s=00:08, fps=30.0, 0.9 MB"/></a>
-<span>
-<a href="VID_20000107_000001.mp4" rel="video"><img src=.thumbnails/post-VID_20000107_000001.mp4.jpg width="400" height="400" title="VID_20000107_000001.mp4: 20000107 000001, dim=320x320, m:s=00:20, fps=30.0, 1.0 MB"/></a>
+</div>
+<a href="VID_20000107_000000.mp4" rel="video"><img src=".thumbnails/post-VID_20000107_000000.mp4.jpg" width="400" height="225" title="VID_20000107_000000.mp4: 20000107 000000, dim=480x270, m:s=00:08, fps=30.0, 0.9 MB"></a>
+<div style="display:inline-grid; margin-bottom:5px;">
+<a href="VID_20000107_000001.mp4" rel="video"><img src=.thumbnails/post-VID_20000107_000001.mp4.jpg width="400" height="400" title="VID_20000107_000001.mp4: 20000107 000001, dim=320x320, m:s=00:20, fps=30.0, 1.0 MB"></a>
 <p>Une vidéo avec une légende</p>
-</span>
-<span>
-<a href="OCT_20000107_000001.jpg"><img src=.thumbnails/post-OCT_20000107_000001.jpg.jpg width="266" height="400" title="OCT_20000107_000001.jpg: 20000107 000001, dim=426x640, 0.0 MB"/></a>
+</div>
+<div style="display:inline-grid; margin-bottom:5px;">
+<a href="OCT_20000107_000001.jpg"><img src=.thumbnails/post-OCT_20000107_000001.jpg.jpg width="266" height="400" title="OCT_20000107_000001.jpg: 20000107 000001, dim=426x640, 0.0 MB"></a>
 <p>Une autre pieuvre</p>
-</span>
-<a href="OCT_20000107_000002.jpg"><img src=".thumbnails/post-OCT_20000107_000002.jpg.jpg" width="400" height="237" title="OCT_20000107_000002.jpg: 20000107 000002, dim=640x379, 0.0 MB"/></a>
+</div>
+<a href="OCT_20000107_000002.jpg"><img src=".thumbnails/post-OCT_20000107_000002.jpg.jpg" width="400" height="237" title="OCT_20000107_000002.jpg: 20000107 000002, dim=640x379, 0.0 MB" loading="lazy"></a>
 </div>
 <div id="gallery-dcim-20000107-1">
-<hr color="#C0C0C0" size="1" />
-<a href="../OCT_20000107_000000.jpg"><img src=".thumbnails/dcim-OCT_20000107_000000.jpg.jpg" width="300" height="243" title="OCT_20000107_000000.jpg: 20000107 000000, dim=640x518, 0.0 MB"/></a>
-<a href="../VID_20000107_000000.mp4" rel="video"><img src=".thumbnails/dcim-VID_20000107_000000.mp4.jpg" width="300" height="169" title="VID_20000107_000000.mp4: 20000107 000000, dim=480x270, m:s=00:08, fps=30.0, 0.9 MB"/></a>
-<a href="../OCT_20000107_000001.jpg"><img src=".thumbnails/dcim-OCT_20000107_000001.jpg.jpg" width="200" height="300" title="OCT_20000107_000001.jpg: 20000107 000001, dim=426x640, 0.0 MB"/></a>
-<a href="../VID_20000107_000001.mp4" rel="video"><img src=".thumbnails/dcim-VID_20000107_000001.mp4.jpg" width="300" height="300" title="VID_20000107_000001.mp4: 20000107 000001, dim=320x320, m:s=00:20, fps=30.0, 1.0 MB"/></a>
-<a href="../OCT_20000107_000002.jpg"><img src=".thumbnails/dcim-OCT_20000107_000002.jpg.jpg" width="300" height="178" title="OCT_20000107_000002.jpg: 20000107 000002, dim=640x379, 0.0 MB"/></a>
+<hr class="thin">
+<a href="../OCT_20000107_000000.jpg"><img src=".thumbnails/dcim-OCT_20000107_000000.jpg.jpg" width="300" height="243" title="OCT_20000107_000000.jpg: 20000107 000000, dim=640x518, 0.0 MB"></a>
+<a href="../VID_20000107_000000.mp4" rel="video"><img src=".thumbnails/dcim-VID_20000107_000000.mp4.jpg" width="300" height="169" title="VID_20000107_000000.mp4: 20000107 000000, dim=480x270, m:s=00:08, fps=30.0, 0.9 MB"></a>
+<a href="../OCT_20000107_000001.jpg"><img src=".thumbnails/dcim-OCT_20000107_000001.jpg.jpg" width="200" height="300" title="OCT_20000107_000001.jpg: 20000107 000001, dim=426x640, 0.0 MB"></a>
+<a href="../VID_20000107_000001.mp4" rel="video"><img src=".thumbnails/dcim-VID_20000107_000001.mp4.jpg" width="300" height="300" title="VID_20000107_000001.mp4: 20000107 000001, dim=320x320, m:s=00:20, fps=30.0, 1.0 MB"></a>
+<a href="../OCT_20000107_000002.jpg"><img src=".thumbnails/dcim-OCT_20000107_000002.jpg.jpg" width="300" height="178" title="OCT_20000107_000002.jpg: 20000107 000002, dim=640x379, 0.0 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
 <div id="gallery-blog-20000108-1">
-<span>
-<a href="OCT_20000108_000000.jpg"><img src=.thumbnails/post-OCT_20000108_000000.jpg.jpg width="266" height="400" title="OCT_20000108_000000.jpg: 20000108 000000, dim=426x640, 0.0 MB"/></a>
+<div style="display:inline-grid; margin-bottom:5px;">
+<a href="OCT_20000108_000000.jpg"><img src=.thumbnails/post-OCT_20000108_000000.jpg.jpg width="266" height="400" title="OCT_20000108_000000.jpg: 20000108 000000, dim=426x640, 0.0 MB"></a>
 <p>Pas de texte</p>
-</span>
-<a href="OCT_20000108_000001.jpg"><img src=".thumbnails/post-OCT_20000108_000001.jpg.jpg" width="400" height="267" title="OCT_20000108_000001.jpg: 20000108 000001, dim=640x427, 0.1 MB"/></a>
+</div>
+<a href="OCT_20000108_000001.jpg"><img src=".thumbnails/post-OCT_20000108_000001.jpg.jpg" width="400" height="267" title="OCT_20000108_000001.jpg: 20000108 000001, dim=640x427, 0.1 MB" loading="lazy"></a>
 </div>
 <div id="gallery-dcim-20000108-1">
-<hr color="#C0C0C0" size="1" />
-<a href="../OCT_20000108_000000.jpg"><img src=".thumbnails/dcim-OCT_20000108_000000.jpg.jpg" width="200" height="300" title="OCT_20000108_000000.jpg: 20000108 000000, dim=426x640, 0.0 MB"/></a>
-<a href="../OCT_20000108_000001.jpg"><img src=".thumbnails/dcim-OCT_20000108_000001.jpg.jpg" width="300" height="200" title="OCT_20000108_000001.jpg: 20000108 000001, dim=640x427, 0.1 MB"/></a>
+<hr class="thin">
+<a href="../OCT_20000108_000000.jpg"><img src=".thumbnails/dcim-OCT_20000108_000000.jpg.jpg" width="200" height="300" title="OCT_20000108_000000.jpg: 20000108 000000, dim=426x640, 0.0 MB"></a>
+<a href="../OCT_20000108_000001.jpg"><img src=".thumbnails/dcim-OCT_20000108_000001.jpg.jpg" width="300" height="200" title="OCT_20000108_000001.jpg: 20000108 000001, dim=640x427, 0.1 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
-<p>L'enregistrement suivant est vide.</p>
+<p class="text">L'enregistrement suivant est vide.</p>
 <div id="gallery-dcim-20000109-1">
-<hr color="#C0C0C0" size="1" />
-<a href="../OCT_20000109_000000.jpg"><img src=".thumbnails/dcim-OCT_20000109_000000.jpg.jpg" width="300" height="228" title="OCT_20000109_000000.jpg: 20000109 000000, dim=640x487, 0.1 MB"/></a>
-<a href="../OCT_20000109_000001.jpg"><img src=".thumbnails/dcim-OCT_20000109_000001.jpg.jpg" width="300" height="170" title="OCT_20000109_000001.jpg: 20000109 000001, dim=640x363, 0.1 MB"/></a>
-<a href="../OCT_20000109_000002.jpg"><img src=".thumbnails/dcim-OCT_20000109_000002.jpg.jpg" width="300" height="170" title="OCT_20000109_000002.jpg: 20000109 000002, dim=640x363, 0.0 MB"/></a>
-<a href="../OCT_20000109_000003.jpg"><img src=".thumbnails/dcim-OCT_20000109_000003.jpg.jpg" width="300" height="224" title="OCT_20000109_000003.jpg: 20000109 000003, dim=640x477, 0.1 MB"/></a>
-<a href="../OCT_20000109_000004.jpg"><img src=".thumbnails/dcim-OCT_20000109_000004.jpg.jpg" width="300" height="180" title="OCT_20000109_000004.jpg: 20000109 000004, dim=640x384, 0.1 MB"/></a>
+<hr class="thin">
+<a href="../OCT_20000109_000000.jpg"><img src=".thumbnails/dcim-OCT_20000109_000000.jpg.jpg" width="300" height="228" title="OCT_20000109_000000.jpg: 20000109 000000, dim=640x487, 0.1 MB"></a>
+<a href="../OCT_20000109_000001.jpg"><img src=".thumbnails/dcim-OCT_20000109_000001.jpg.jpg" width="300" height="170" title="OCT_20000109_000001.jpg: 20000109 000001, dim=640x363, 0.1 MB"></a>
+<a href="../OCT_20000109_000002.jpg"><img src=".thumbnails/dcim-OCT_20000109_000002.jpg.jpg" width="300" height="170" title="OCT_20000109_000002.jpg: 20000109 000002, dim=640x363, 0.0 MB"></a>
+<a href="../OCT_20000109_000003.jpg"><img src=".thumbnails/dcim-OCT_20000109_000003.jpg.jpg" width="300" height="224" title="OCT_20000109_000003.jpg: 20000109 000003, dim=640x477, 0.1 MB"></a>
+<a href="../OCT_20000109_000004.jpg"><img src=".thumbnails/dcim-OCT_20000109_000004.jpg.jpg" width="300" height="180" title="OCT_20000109_000004.jpg: 20000109 000004, dim=640x384, 0.1 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
 <div id="gallery-dcim-20000110-1">
-<hr color="#C0C0C0" size="1" />
-<a href="../OCT_20000110_000000.jpg"><img src=".thumbnails/dcim-OCT_20000110_000000.jpg.jpg" width="300" height="200" title="OCT_20000110_000000.jpg: 20000110 000000, dim=640x426, 0.0 MB"/></a>
-<a href="../OCT_20000110_000001.jpg"><img src=".thumbnails/dcim-OCT_20000110_000001.jpg.jpg" width="300" height="158" title="OCT_20000110_000001.jpg: 20000110 000001, dim=640x338, 0.0 MB"/></a>
+<hr class="thin">
+<a href="../OCT_20000110_000000.jpg"><img src=".thumbnails/dcim-OCT_20000110_000000.jpg.jpg" width="300" height="200" title="OCT_20000110_000000.jpg: 20000110 000000, dim=640x426, 0.0 MB"></a>
+<a href="../OCT_20000110_000001.jpg"><img src=".thumbnails/dcim-OCT_20000110_000001.jpg.jpg" width="300" height="158" title="OCT_20000110_000001.jpg: 20000110 000001, dim=640x338, 0.0 MB"></a>
 </div>
-<hr color="#C0C0C0" size="1" />
+<hr class="thin">
 
 <script>
-$('#gallery-dcim-20000103-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-blog-20000105-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-dcim-20000105-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-blog-20000106-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-dcim-20000106-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-blog-20000107-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-dcim-20000107-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-blog-20000108-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-dcim-20000108-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-dcim-20000109-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-dcim-20000110-1').photobox('a', {loop:false,thumbs:true,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-20000103-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-blog-20000105-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-20000105-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-blog-20000106-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-20000106-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-blog-20000107-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-20000107-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-blog-20000108-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-20000108-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-20000109-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
+$('#gallery-dcim-20000110-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
 </script>
+</div>
 </body>
 </html>
