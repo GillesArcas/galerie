@@ -26,16 +26,12 @@ import urllib
 from configparser import ConfigParser
 from collections import defaultdict
 from subprocess import check_output, CalledProcessError, STDOUT
-from urllib.request import urlopen
 
 import colorama
-import clipboard
 import markdown
 import PIL
 from PIL import Image, ImageDraw, ImageChops
-from lxml import objectify
 from colorama import Fore, Style
-from icecream import ic
 
 
 USAGE = """
@@ -232,7 +228,7 @@ class Post:
 
     def __lt__(self, other):
         # defined for merging diary and source (bisect.insort)
-       return self.date is None or other.date is None or self.date < other.date
+        return self.date is None or other.date is None or self.date < other.date
 
     def __le__(self, other):
         return self.date == other.date or self.__lt__(other)
@@ -296,7 +292,7 @@ class Post:
                 return self.to_html_regular(args)
 
     def to_html_regular(self, args):
-        html = list()
+        html = []
         if self.text:
             # possible with --bydate
             html.append(markdown.markdown(self.text))
@@ -318,7 +314,7 @@ class Post:
         if self.ignore and not args.sourcedir:
             return []
 
-        html = list()
+        html = []
         if self.extra:
             html.append('<div class="extra">')
 
@@ -368,14 +364,6 @@ class Post:
             html.append('</div>')
         return html
 
-    def to_html_blogger(self):
-        html = list()
-        html.append(markdown.markdown(self.text))
-        for image in self.medias:
-            html.append(image.to_html_blogger())
-        html.append(SEP)
-        return html
-
 
 class PostItem:
     def __init__(self, caption, uri, thumb=None, thumbsize=None, descr=''):
@@ -406,12 +394,6 @@ class PostImage(PostItem):
         descr = self.descr if args.thumbnails.media_description else ''
         return IMGDCIM % (relative_url(self.uri, args.root), self.thumb, *self.thumbsize, descr)
 
-    def to_html_blogger(self):
-        if not self.caption:
-            return BIMGPAT % (self.uri, self.resized_url)
-        else:
-            return f'{BIMGPAT}\n{CAPTION_PAT}' % (self.uri, self.resized_url, self.caption)
-
 
 class PostVideo(PostItem):
     def to_markdown(self):
@@ -430,13 +412,6 @@ class PostVideo(PostItem):
     def to_html_dcim(self, args):
         descr = self.descr if args.thumbnails.media_description else ''
         return VIDDCIM % (relative_url(self.uri, args.root), self.thumb, *self.thumbsize, descr)
-
-    def to_html_blogger(self):
-        x = f'<p style="text-align: center;">{self.iframe}</p>'
-        if not self.caption:
-            return x
-        else:
-            return f'%s\n{CAPTION_PAT}' % (x, self.caption)
 
 
 class PostSubdir(PostItem):
@@ -519,7 +494,7 @@ def parse_markdown(filename):
 
     # check post order
     for post1, post2 in zip(posts[:-1], posts[1:]):
-        if not (post1 <= post2):
+        if not post1 <= post2:
             error('Posts are not ordered', f'{post1.date} > {post2.date}')
 
     return title, posts
@@ -553,7 +528,7 @@ def print_markdown(posts, title, fullname):
 
 
 def compose_html_reduced(args, posts, title, target):
-    html = list()
+    html = []
     html.append(START % title)
 
     for post in posts:
@@ -566,7 +541,7 @@ def compose_html_reduced(args, posts, title, target):
 
 
 def compose_html_full(args, posts, title, target):
-    html = list()
+    html = []
     html.append(START % title)
 
     if args.diary:
@@ -827,7 +802,7 @@ def create_thumbnail_image(image_name, thumb_name, size):
        ):
         imgobj = imgobj.convert('RGBA')
 
-    imgobj.thumbnail(size, Image.LANCZOS)
+    imgobj.thumbnail(size, Image.Resampling.LANCZOS)
     imgobj = imgobj.convert('RGB')
     imgobj.save(thumb_name)
 
@@ -917,7 +892,7 @@ def create_thumbnail_subdir(subdir_name, thumb_name, size, items, thumbdir):
         w, h = size_thumbnail(*img2.size, width[col], height[row])
         cropdim = ((w - width[col]) // 2, (h - height[row]) // 2,
                    (w - width[col]) // 2 + width[col], (h - height[row]) // 2 + height[row])
-        img2 = img2.resize((w, h), Image.LANCZOS)
+        img2 = img2.resize((w, h), Image.Resampling.LANCZOS)
         img2 = img2.crop(cropdim)
         img.paste(img2, (offsetx[col], offsety[row]))
 
@@ -976,7 +951,7 @@ def mosaic_geometry(size, thumblist):
 
 
 def list_of_htmlfiles(args, posts):
-    htmlist = list()
+    htmlist = []
     htmlist.append(os.path.join(args.dest, args.rootname))
     for post in posts:
         htmlist.extend(list_of_htmlfiles_in_items(post.dcim))
@@ -984,7 +959,7 @@ def list_of_htmlfiles(args, posts):
 
 
 def list_of_htmlfiles_in_items(itemlist):
-    htmlist = list()
+    htmlist = []
     for item in itemlist:
         if type(item) == PostSubdir:
             htmlist.append(item.htmname)
@@ -993,7 +968,7 @@ def list_of_htmlfiles_in_items(itemlist):
 
 
 def list_of_thumbnails(posts, diary=False):
-    thumblist = list()
+    thumblist = []
     for post in posts:
         thumblist.extend(list_of_thumbnails_in_items(post.medias))
         if diary is False:
@@ -1002,7 +977,7 @@ def list_of_thumbnails(posts, diary=False):
 
 
 def list_of_thumbnails_in_items(itemlist):
-    thumblist = list()
+    thumblist = []
     for item in itemlist:
         if type(item) == PostSubdir:
             thumblist.append(os.path.basename(item.thumb))
@@ -1017,7 +992,7 @@ def purge_htmlfiles(args, posts):
     Purge root dir from irrelevant html files
     """
     htmlist = list_of_htmlfiles(args, posts)
-    html_to_remove = list()
+    html_to_remove = []
     for fullname in glob.glob(os.path.join(args.root, '*.htm*')):
         if fullname not in htmlist:
             html_to_remove.append(fullname)
@@ -1039,7 +1014,7 @@ def purge_thumbnails(args, thumbdir, posts, diary=False):
     Purge thumbnail dir from irrelevant thumbnails
     """
     thumblist = list_of_thumbnails(posts, diary)
-    thumbs_to_remove = list()
+    thumbs_to_remove = []
     for fullname in glob.glob(os.path.join(thumbdir, '*.jpg')):
         if os.path.basename(fullname) not in thumblist:
             thumbs_to_remove.append(fullname)
@@ -1097,7 +1072,7 @@ def list_of_files(sourcedir, recursive):
     """
     Return the list of full paths for files in source directory
     """
-    result = list()
+    result = []
     if recursive is False:
         listdir = sorted_listdir(os.listdir(sourcedir))
         if '.nomedia' not in listdir:
@@ -1124,7 +1099,7 @@ def list_of_medias_ext(args, sourcedir):
     Return the list of full paths for pictures and movies in source directory
     plus subdirectories containing media
     """
-    result = list()
+    result = []
     listdir = sorted_listdir(os.listdir(sourcedir))
     if '.nomedia' not in listdir:
         for basename in listdir:
@@ -1347,7 +1322,7 @@ def make_posts_from_subdir(args, dirname):
     #        medias_ext_bis.append(media)
 
     # complete posts
-    postmedias = list()
+    postmedias = []
     for item in medias_ext:
         postmedia = create_item(args, item, args.sourcedir, args.thumbdir, 'dcim', 300)
         if postmedia is not None:
@@ -1372,8 +1347,8 @@ def make_posts_from_subdir_and_date(args, dirname):
         subdirs = [_ for _ in medias_ext if not is_media(_)]
 
     # create list of posts with a single post containing all subdirs
-    posts = list()
-    items = list()
+    posts = []
+    items = []
     for media_fullname in subdirs:
         item = create_item(args, media_fullname, args.sourcedir, args.thumbdir, 'dcim', 300)
         if item:
@@ -1427,7 +1402,7 @@ def create_diary(args):
             required_dates = {date for date in required_dates if date1 <= date <= date2}
 
     title = args.sourcedir
-    posts = list()
+    posts = []
     for date in sorted(required_dates):
         posts.append(Post.from_date(date))
 
@@ -1761,8 +1736,8 @@ def parse_command_line(argstring):
                         action='store', default='all', choices=('none', 'thumb', 'html', 'all'))
 
     if not argstring:
-       parser.print_help()
-       sys.exit(1)
+        parser.print_help()
+        sys.exit(1)
     else:
         args = parser.parse_args(argstring.split())
 
