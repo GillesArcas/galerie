@@ -27,11 +27,15 @@ from configparser import ConfigParser
 from collections import defaultdict
 from subprocess import check_output, CalledProcessError, STDOUT
 
-import colorama
+import jinja2
 import markdown
+from markupsafe import Markup
+import colorama
 import PIL
 from PIL import Image, ImageDraw, ImageChops
 from colorama import Fore, Style
+from icecream import ic
+from lxml import etree, html
 
 
 USAGE = """
@@ -233,6 +237,12 @@ class Post:
     def __le__(self, other):
         return self.date == other.date or self.__lt__(other)
 
+    def list_of_medias(self):
+        return [item for item in self.dcim if item.is_media()]
+
+    def list_of_subdirs(self):
+        return [item for item in self.dcim if not item.is_media()]
+
     @classmethod
     def from_markdown(cls, post):
         if not post:
@@ -295,18 +305,19 @@ class Post:
         if self.text:
             # possible with --bydate
             html.append(markdown.markdown(self.text))
-        subdirs, dcim = dispatch_post_items(self.dcim)
         if self.dcim:
             html.append(SEP)
-        for media in subdirs:
-            html.append(media.to_html_dcim(args))
-        if dcim:
+        for subdir in self.list_of_subdirs():
+            html.append(subdir.to_html_dcim(args))
+        medias = self.list_of_medias()
+        if medias:
             html.append(f'<div id="gallery-dcim-{self.date}-{self.daterank}">')
-            for media in dcim:
+            for media in medias:
                 html.append(media.to_html_dcim(args))
             html.append('</div>')
 
         html.append(SEP)
+
         return html
 
     def to_html_diary(self, args):
@@ -335,10 +346,8 @@ class Post:
                     text = re.sub('{MAPFULL [^}]+}', '', text)
             text = text.replace('{FULLSCREEN_ICON}', FULLSCREEN_ICON)
             if args.daily_anchors:
-                for post in self.parent[::-1]:
-                    if post.date is not None and post.ignore is False:
-                        text = text.replace('{LASTDATE}', post.date.replace('/', ''))
-                        break
+                if last_date := last_date_in_posts(self.parent):
+                    text = text.replace('{LASTDATE}', last_date.replace('/', ''))
 
             html_text = markdown.markdown(text)
             html_text = html_text.replace('<p>', '<p class="text">')
@@ -350,18 +359,45 @@ class Post:
                 html.append(media.to_html_post(args))
             html.append('</div>')
 
-        _, dcim = dispatch_post_items(self.dcim)
-        if dcim:
+        medias = self.list_of_medias()
+        if medias:
             html.append(f'<div id="gallery-dcim-{self.date}-{self.daterank}">')
             html.append(SEP)
-            for media in dcim:
+            for media in medias:
                 html.append(media.to_html_dcim(args))
             html.append('</div>')
 
         html.append(SEP)
         if self.extra:
             html.append('</div>')
+
         return html
+
+
+def md_filter(post, posts, args):
+    text = post.text
+    if not text:
+        return Markup('')
+
+    text = text.replace('{GOOGLE_TRANSLATE}', GOOGLE_TRANSLATE)
+    if match := re.search('{MAPPOST ([^}]+)}', text):
+        if args.local_map:
+            text = re.sub('{MAPPOST [^}]+}', '', text)
+        else:
+            text = re.sub('{MAPPOST [^}]+}', MAPFRAME % match.group(1), text)
+    if match := re.search('{MAPFULL ([^}]+)}', text):
+        if args.local_map:
+            text = re.sub('{MAPFULL [^}]+}', MAPFRAME % match.group(1), text)
+        else:
+            text = re.sub('{MAPFULL [^}]+}', '', text)
+    text = text.replace('{FULLSCREEN_ICON}', FULLSCREEN_ICON)
+    if args.daily_anchors:
+        if last_date := last_date_in_posts(posts):
+            text = text.replace('{LASTDATE}', last_date.replace('/', ''))
+
+    html_out = markdown.markdown(text)
+    html_out = html_out.replace('<p>', '<p class="text">')
+    return Markup(html_out)
 
 
 class PostItem:
@@ -372,10 +408,16 @@ class PostItem:
         self.thumb = thumb
         self.thumbsize = thumbsize
         self.descr = descr
-        self.resized_url = None
+        self.relative_url = None
+
+    def update_relative_url(self, args):
+        self.relative_url = relative_url(self.uri, args.root)
 
 
 class PostImage(PostItem):
+    def is_media(self):
+        return True
+
     def to_markdown(self):
         if not self.caption:
             return '![](%s)' % (self.uri,)
@@ -391,10 +433,13 @@ class PostImage(PostItem):
 
     def to_html_dcim(self, args):
         descr = self.descr if args.thumbnails.media_description else ''
-        return IMGDCIM % (relative_url(self.uri, args.root), self.thumb, *self.thumbsize, descr)
+        return IMGDCIM % (self.relative_url, self.thumb, *self.thumbsize, descr)
 
 
 class PostVideo(PostItem):
+    def is_media(self):
+        return True
+
     def to_markdown(self):
         if not self.caption:
             return '[](%s)' % (self.uri,)
@@ -410,16 +455,18 @@ class PostVideo(PostItem):
 
     def to_html_dcim(self, args):
         descr = self.descr if args.thumbnails.media_description else ''
-        return VIDDCIM % (relative_url(self.uri, args.root), self.thumb, *self.thumbsize, descr)
+        return VIDDCIM % (self.relative_url, self.thumb, *self.thumbsize, descr)
 
 
 class PostSubdir(PostItem):
-    def to_html_dcim(self, args):
-        basename = os.path.basename(self.htmname)
-        posts = self.posts
-        title = self.caption
-        print_html(args, posts, title, self.htmname)
+    def is_media(self):
+        return False
 
+    def to_html_dcim(self, args):
+        # recurse
+        #print_html(args, self.posts, self.title, self.htmname)
+
+        basename = os.path.basename(self.htmname)
         if not self.caption:
             return DIRPOST % (basename, self.thumb, *self.thumbsize)
         else:
@@ -526,7 +573,7 @@ def print_markdown(posts, title, fullname):
 # -- html printer -------------------------------------------------------------
 
 
-def compose_html_full(args, posts, title):
+def compose_html(args, posts, title):
     html = []
     html.append(START % title)
 
@@ -558,28 +605,54 @@ def compose_html_full(args, posts, title):
     return html
 
 
-def print_html_to_stream(args, posts, title, stream):
-    for line in compose_html_full(args, posts, title):
-        print(line, file=stream)
+def print_html_to_string(args, posts, title):
+    return '\n'.join(compose_html(args, posts, title))
+
+
+"""
+def compose_html(args, posts, title):
+
+    file_loader = jinja2.FileSystemLoader(os.path.dirname(__file__))
+    env = jinja2.Environment(loader=file_loader, autoescape=jinja2.select_autoescape(['html', 'xml']))
+    env.filters['markdown'] = md_filter
+    template = env.get_template('template.htm')
+
+    html = template.render(
+        title=title,
+        posts=posts,
+        args=args,
+        os=os
+    )
+
+    return html
+
+
+def print_html_to_string(args, posts, title):
+    return compose_html(args, posts, title)
+"""
+
+def update_before_printing(args, posts):
+    for post in posts:
+        for media in post.medias:
+            media.update_relative_url(args)
+        for media in post.dcim:
+            media.update_relative_url(args)
 
 
 def print_html(args, posts, title, html_name):
-    with io.StringIO() as f:
-        print_html_to_stream(args, posts, title, f)
-        html = f.getvalue()
+    update_before_printing(args, posts)
+    htmlstr = print_html_to_string(args, posts, title)
 
-    if html_name:
-        if os.path.exists(html_name):
-            # test if the generated html is identical to the one already on disk
-            with open(html_name, 'rt', encoding='utf-8') as f:
-                html0 = f.read()
-            if html == html0:
-                return None
-        with open(html_name, 'wt', encoding='utf-8') as f:
-            f.write(html)
-        return None
-    else:
-        return html
+    # doc = html.fromstring(htmlstr)
+    # htmlstr = etree.tostring(doc, pretty_print=True, encoding="unicode", method="html")
+
+    with open(html_name, 'wt', encoding='utf-8') as f:
+        f.write(htmlstr)
+
+    for post in posts:
+        for subdir in post.list_of_subdirs():
+            title = os.path.splitext(os.path.basename(subdir.htmname))[0]
+            print_html(args, subdir.posts, subdir.caption, subdir.htmname)
 
 
 GALLERYCALL = """
@@ -1103,10 +1176,11 @@ def contains_media(args, dirname):
         return False
 
 
-def dispatch_post_items(list_of_post_items):
-    subdirs = [_ for _ in list_of_post_items if type(_) is PostSubdir]
-    medias = [_ for _ in list_of_post_items if type(_) is not PostSubdir]
-    return subdirs, medias
+def last_date_in_posts(posts):
+    for post in posts[::-1]:
+        if post.date is not None and post.ignore is False:
+            return post.date
+    return None
 
 
 # -- Creation of gallery element ----------------------------------------------
@@ -1403,7 +1477,7 @@ def idempotence(args):
     print_markdown(posts, title, os.path.join(args.dest, 'index.md'))
 
 
-# -- Configuration file ------------------------------------------------------
+# -- Configuration file -------------------------------------------------------
 
 
 # The following docstring is used to create the configuration file.
