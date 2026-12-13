@@ -35,7 +35,7 @@ import PIL
 from PIL import Image, ImageDraw, ImageChops
 from colorama import Fore, Style
 from icecream import ic
-from lxml import etree, html
+from bs4 import BeautifulSoup
 
 
 USAGE = """
@@ -174,21 +174,21 @@ SUBDIR_BACKCOL = '#eee'
 END = '</div>\n</body>\n</html>'
 SEP = '<hr class="thin">'
 IMGPOST = '<a href="%s"><img src="%s" width="%d" height="%d" title="%s" loading="lazy"></a>'
-VIDPOST = '<a href="%s" rel="video"><img src="%s" width="%d" height="%d" title="%s"></a>'
+VIDPOST = '<a href="%s" rel="video"><img src="%s" width="%d" height="%d" title="%s" loading="lazy"></a>'
 IMGPOSTCAPTION = '''\
 <div style="display:inline-grid; margin-bottom:5px;">
-<a href="%s"><img src=%s width="%d" height="%d" title="%s"></a>
+<a href="%s"><img src=%s width="%d" height="%d" title="%s" loading="lazy"></a>
 <p>%s</p>
 </div>
 '''
 VIDPOSTCAPTION = '''\
 <div style="display:inline-grid; margin-bottom:5px;">
-<a href="%s" rel="video"><img src=%s width="%d" height="%d" title="%s"></a>
+<a href="%s" rel="video"><img src=%s width="%d" height="%d" title="%s" loading="lazy"></a>
 <p>%s</p>
 </div>
 '''
-IMGDCIM = '<a href="%s"><img src="%s" width="%d" height="%d" title="%s"></a>'
-VIDDCIM = '<a href="%s" rel="video"><img src="%s" width="%d" height="%d" title="%s"></a>'
+IMGDCIM = '<a href="%s"><img src="%s" width="%d" height="%d" title="%s" loading="lazy"></a>'
+VIDDCIM = '<a href="%s" rel="video"><img src="%s" width="%d" height="%d" title="%s" loading="lazy"></a>'
 
 # diminution de l'espace entre images, on utilise :
 # "display: block;", "margin-bottom: 0em;" et "font-size: 0;"
@@ -396,7 +396,8 @@ def md_filter(post, posts, args):
             text = text.replace('{LASTDATE}', last_date.replace('/', ''))
 
     html_out = markdown.markdown(text)
-    html_out = html_out.replace('<p>', '<p class="text">')
+    if args.diary:
+        html_out = html_out.replace('<p>', '<p class="text">')
     return Markup(html_out)
 
 
@@ -573,7 +574,7 @@ def print_markdown(posts, title, fullname):
 # -- html printer -------------------------------------------------------------
 
 
-def compose_html(args, posts, title):
+def compose_html_legacy(args, posts, title):
     html = []
     html.append(START % title)
 
@@ -605,31 +606,44 @@ def compose_html(args, posts, title):
     return html
 
 
-def print_html_to_string(args, posts, title):
-    return '\n'.join(compose_html(args, posts, title))
+def print_html_to_string_legacy(args, posts, title):
+    return '\n'.join(compose_html_legacy(args, posts, title))
 
 
-"""
-def compose_html(args, posts, title):
+def compose_html_jinja(args, posts, title):
 
     file_loader = jinja2.FileSystemLoader(os.path.dirname(__file__))
     env = jinja2.Environment(loader=file_loader, autoescape=jinja2.select_autoescape(['html', 'xml']))
     env.filters['markdown'] = md_filter
-    template = env.get_template('template.htm')
+    template = 'template.htm' if args.mode == 'jinja' else 'template-select5.htm'
+    template = env.get_template(template)
 
-    html = template.render(
-        title=title,
-        posts=posts,
-        args=args,
-        os=os
-    )
+    if args.select is None:
+        html = template.render(title=title, posts=posts, args=args, os=os)
+    else:
+        html = template.render(title=title, posts=posts, args=args, os=os,
+            selection=args.select.split(','))
 
     return html
 
 
+def print_html_to_string_jinja(args, posts, title):
+    return compose_html_jinja(args, posts, title)
+
+
+def compose_html(args, posts, title):
+    if args.mode == 'legacy':
+        return compose_html_legacy(args, posts, title)
+    else:
+        return compose_html_jinja(args, posts, title)
+
+
 def print_html_to_string(args, posts, title):
-    return compose_html(args, posts, title)
-"""
+    if args.mode == 'legacy':
+        return print_html_to_string_legacy(args, posts, title)
+    else:
+        return print_html_to_string_jinja(args, posts, title)
+
 
 def update_before_printing(args, posts):
     for post in posts:
@@ -643,8 +657,8 @@ def print_html(args, posts, title, html_name):
     update_before_printing(args, posts)
     htmlstr = print_html_to_string(args, posts, title)
 
-    # doc = html.fromstring(htmlstr)
-    # htmlstr = etree.tostring(doc, pretty_print=True, encoding="unicode", method="html")
+    soup = BeautifulSoup(htmlstr, "html.parser")
+    htmlstr = soup.prettify()
 
     with open(html_name, 'wt', encoding='utf-8') as f:
         f.write(htmlstr)
@@ -661,7 +675,7 @@ loop:%s,
 thumbs:%s,
 autoplay:%s,
 time:%d,
-zoomable:%s ,
+zoomable:%s,
 rotatable:%s,
 wheelNextPrev:%s
 });
@@ -1789,6 +1803,10 @@ def parse_command_line(argstring):
                         action='store_true', default=False)
     agroup.add_argument('--enable_purge', help='enable purge of thumbnails and html files',
                         action='store', default='all', choices=('none', 'thumb', 'html', 'all'))
+    agroup.add_argument('--select', nargs="?", default=None, const='',
+                        help='enter selection mode, preselect image,image,... if given')
+    agroup.add_argument('--mode', default='full', choices=('legacy', 'jinja', 'full'),
+                        help='legacy: sans jinja, jinja:jinja équivalent legacy, full: jinja complet')
 
     if not argstring:
         parser.print_help()
