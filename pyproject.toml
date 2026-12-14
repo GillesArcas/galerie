@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "galerie"
+version = "0.0"
+license = "MIT"
+readme = "README.md"
+authors = [
+    { name = "Gilles Arcas", email = "gilles.arcas@gmail.com" },
+]
+requires-python = ">=3.8"
+dependencies = [
+    "jinja2",
+    "pillow",
+    "beautifulsoup4",
+    "colorama",
+    "markdown",
+    "markupsafe",
+]
+
+[project.urls]
+Repository = "https://github.com/GillesArcas/galerie"
+
+[project.scripts]
+galerie = "galerie.galerie:main_entry_point"
+
+[tool.setuptools]
+packages = ["galerie"]
+zip-safe = false
+include-package-data = true
+
+[tool.setuptools.package-data]
+galerie = ["favicon.ico", "glightbox/*.*"]
