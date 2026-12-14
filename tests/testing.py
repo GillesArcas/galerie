@@ -157,140 +157,140 @@ def populate_tmp():
         shutil.copyfile(basename, os.path.join('tmp', basename))
 
 
-def test_18_gallery(mode):
+def test_18_gallery(mode, mode_galerie):
     # create gallery when not existing
     remove_tmp()
     return generic_test(
         mode,
         True,
         'test_18_gallery',
-        '--gallery tmp --source .'
+        f'--gallery tmp --source . --mode {mode_galerie}'
         )
 
 
-def test_00_gallery(mode):
+def test_00_gallery(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_00_gallery',
-        '--gallery tmp --source . --bydir false --bydate false --recursive false'
+        f'--gallery tmp --source . --bydir false --bydate false --recursive false --mode {mode_galerie}'
         )
 
 
-def test_00_gallery_with_dates(mode):
+def test_00_gallery_with_dates(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_00_gallery_with_dates',
-        '--gallery tmp --source . --bydir false --bydate false --recursive false --dates 20000105-20000108'
+        f'--gallery tmp --source . --bydir false --bydate false --recursive false --dates 20000105-20000108 --mode {mode_galerie}'
         )
 
 
-def test_01_gallery(mode):
+def test_01_gallery(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_01_gallery',
-        '--gallery tmp --source . --bydir false --bydate false --recursive true'
+        f'--gallery tmp --source . --bydir false --bydate false --recursive true --mode {mode_galerie}'
         )
 
 
-def test_01_gallery_with_dates(mode):
+def test_01_gallery_with_dates(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_01_gallery_with_dates',
-        '--gallery tmp --source . --bydir false --bydate false --recursive true --dates 20000105-20000108'
+        f'--gallery tmp --source . --bydir false --bydate false --recursive true --dates 20000105-20000108 --mode {mode_galerie}'
         )
 
 
-def test_02_gallery(mode):
+def test_02_gallery(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_02_gallery',
-        '--gallery tmp --source . --bydir false --bydate true --recursive false'
+        f'--gallery tmp --source . --bydir false --bydate true --recursive false --mode {mode_galerie}'
         )
 
 
-def test_03_gallery(mode):
+def test_03_gallery(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_03_gallery',
-        '--gallery tmp --source . --bydir false --bydate true --recursive true'
+        f'--gallery tmp --source . --bydir false --bydate true --recursive true --mode {mode_galerie}'
         )
 
 
-def test_04_gallery(mode):
+def test_04_gallery(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_04_gallery',
-        '--gallery tmp --source . --bydir true --bydate false'
+        f'--gallery tmp --source . --bydir true --bydate false --mode {mode_galerie}'
         )
 
 
-def test_04_gallery_with_dates(mode):
+def test_04_gallery_with_dates(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_04_gallery_with_dates',
-        '--gallery tmp --source . --bydir true --bydate false --dates 20000105-20000108'
+        f'--gallery tmp --source . --bydir true --bydate false --dates 20000105-20000108 --mode {mode_galerie}'
         )
 
 
-def test_05_gallery(mode):
+def test_05_gallery(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_05_gallery',
-        '--gallery tmp --source . --bydir true --bydate true'
+        f'--gallery tmp --source . --bydir true --bydate true --mode {mode_galerie}'
         )
 
 
-def test_16_gallery(mode):
+def test_16_gallery(mode, mode_galerie):
     # test --update
     reset_tmp()
-    galerie.main('--gallery tmp --source . --bydir true --bydate true')
+    galerie.main(f'--gallery tmp --source . --bydir true --bydate true --mode {mode_galerie}')
     os.rename('OCT_20000101_000000.jpg', 'TOC_20000101_000000.jpg')
     try:
         return generic_test(
             mode,
             True,
             'test_16_gallery',
-            '--update tmp'
+            f'--update tmp --mode {mode_galerie}'
             )
     finally:
         os.rename('TOC_20000101_000000.jpg', 'OCT_20000101_000000.jpg')
 
 
-def test_update_incorrect_parameter(mode):
+def test_update_incorrect_parameter(mode, mode_galerie):
     # test --update with incorrect parameter
     reset_tmp()
     try:
-        galerie.main('--update tmp --bydir true')
+        galerie.main(f'--update tmp --bydir true --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('Incorrect parameters:')
 
 
-def test_purge_thumb_1(mode):
+def test_purge_thumb_1(mode, mode_galerie):
     # test thumbnail purge below threshold
     reset_tmp()
-    galerie.main('--gallery tmp --source . --bydate true --dates source')
+    galerie.main(f'--gallery tmp --source . --bydate true --dates source --mode {mode_galerie}')
     return generic_test(
         mode,
         True,
         'test_purge_thumb_1',
-        '--gallery tmp --source . --bydate true --dates 20000101-20000107'
+        f'--gallery tmp --source . --bydate true --dates 20000101-20000107 --mode {mode_galerie}'
         )
 
 
-def test_purge_thumb_2(mode):
+def test_purge_thumb_2(mode, mode_galerie):
     # test thumbnail purge above threshold and accept removing
     reset_tmp()
-    galerie.main('--gallery tmp --source . --bydate true --dates source')
+    galerie.main(f'--gallery tmp --source . --bydate true --dates source --mode {mode_galerie}')
     try:
         stdin = sys.stdin
         sys.stdin = io.StringIO('x\nx\ny')
@@ -298,16 +298,16 @@ def test_purge_thumb_2(mode):
             mode,
             True,
             'test_purge_thumb_2',
-            '--gallery tmp --source . --bydate true --dates 20000101-20000102'
+            f'--gallery tmp --source . --bydate true --dates 20000101-20000102 --mode {mode_galerie}'
             )
     finally:
         sys.stdin = stdin
 
 
-def test_purge_thumb_3(mode):
+def test_purge_thumb_3(mode, mode_galerie):
     # test thumbnail purge above threshold and deny removing
     reset_tmp()
-    galerie.main('--gallery tmp --source . --bydate true --dates source')
+    galerie.main(f'--gallery tmp --source . --bydate true --dates source --mode {mode_galerie}')
     try:
         stdin = sys.stdin
         sys.stdin = io.StringIO('x\nx\nn')
@@ -315,16 +315,16 @@ def test_purge_thumb_3(mode):
             mode,
             True,
             'test_purge_thumb_3',
-            '--gallery tmp --source . --bydate true --dates 20000101-20000102'
+            f'--gallery tmp --source . --bydate true --dates 20000101-20000102 --mode {mode_galerie}'
             )
     finally:
         sys.stdin = stdin
 
 
-def test_purge_html(mode):
+def test_purge_html(mode, mode_galerie):
     # test html purge (accept thumb purge and html purge above thresholds)
     reset_tmp()
-    galerie.main('--gallery tmp --source . --bydir true')
+    galerie.main(f'--gallery tmp --source . --bydir true --mode {mode_galerie}')
     try:
         stdin = sys.stdin
         sys.stdin = io.StringIO('x\ny\ny')
@@ -332,50 +332,50 @@ def test_purge_html(mode):
             mode,
             True,
             'test_purge_html',
-            '--gallery tmp --source . --bydir false'
+            f'--gallery tmp --source . --bydir false --mode {mode_galerie}'
             )
     finally:
         sys.stdin = stdin
 
 
-def test_06_gallery(mode):
+def test_06_gallery(mode, mode_galerie):
     return generic_test(
         mode,
         False,
         'test_06_gallery',
-        '--gallery tmp --source . --bydir true --bydate true --dates 20000103-20000109'
+        f'--gallery tmp --source . --bydir true --bydate true --dates 20000103-20000109 --mode {mode_galerie}'
         )
 
 
-def test_07_gallery(mode):
+def test_07_gallery(mode, mode_galerie):
     # test diary file not found
     reset_tmp()
     try:
-        galerie.main('--gallery tmp --diary true')
+        galerie.main(f'--gallery tmp --diary true --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('File not found')
 
 
-def test_sourcedir_not_given(mode):
+def test_sourcedir_not_given(mode, mode_galerie):
     # test image source not given
     try:
-        galerie.main('--gallery tmp')
+        galerie.main(f'--gallery tmp --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('Directory not found')
 
 
-def test_sourcedir_not_found(mode):
+def test_sourcedir_not_found(mode, mode_galerie):
     # test image source not found
     try:
-        galerie.main('--gallery tmp --source foobar')
+        galerie.main(f'--gallery tmp --source foobar --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('Directory not found')
 
 
-def IGNORE_test_diary_date_missing(mode):
+def IGNORE_test_diary_date_missing(mode, mode_galerie):
     # test for date missing in diary
     # allowed since 04/02/2024
     reset_tmp()
@@ -387,13 +387,13 @@ ______
         f.write(diary)
 
     try:
-        galerie.main('--gallery tmp --diary true')
+        galerie.main(f'--gallery tmp --diary true --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('No date in post')
 
 
-def test_diary_date_incorrect(mode):
+def test_diary_date_incorrect(mode, mode_galerie):
     # test for incorrect date in diary
     reset_tmp()
     diary = '''\
@@ -404,13 +404,13 @@ ______
         f.write(diary)
 
     try:
-        galerie.main('--gallery tmp --diary true')
+        galerie.main(f'--gallery tmp --diary true --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('Incorrect date value:')
 
 
-def test_diary_dates_not_ordered(mode):
+def test_diary_dates_not_ordered(mode, mode_galerie):
     # test for post not ordered by dates in diary
     reset_tmp()
     diary = '''\
@@ -423,13 +423,13 @@ ______
         f.write(diary)
 
     try:
-        galerie.main('--gallery tmp --diary true')
+        galerie.main(f'--gallery tmp --diary true --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('Posts are not ordered')
 
 
-def test_15_gallery(mode):
+def test_15_gallery(mode, mode_galerie):
     if mode == 'ref':
         return None
     else:
@@ -437,13 +437,13 @@ def test_15_gallery(mode):
         galerie.createconfig('tmp/.config.ini')
         galerie.setconfig('tmp/.config.ini', 'photobox', 'time', 'abc')
         try:
-            galerie.main('--gallery tmp --source subdir/deeper1 --bydir true')
+            galerie.main(f'--gallery tmp --source subdir/deeper1 --bydir true --mode {mode_galerie}')
             return False
         except SystemExit as exception:
             return exception.args[0] == galerie.errorcode('Missing or incorrect config value:')
 
 
-def test_08_gallery(mode):
+def test_08_gallery(mode, mode_galerie):
     return generic_test(
         mode,
         False,
@@ -453,144 +453,144 @@ def test_08_gallery(mode):
         '--setcfg tmp thumbnails subdir_caption false',
         '--setcfg tmp photobox loop true',
         '--setcfg tmp photobox time 2000',
-        '--gallery tmp --source . --bydir true --bydate true'
+        f'--gallery tmp --source . --bydir true --bydate true --mode {mode_galerie}'
         )
 
 
-def test_09_gallery(mode):
+def test_09_gallery(mode, mode_galerie):
     # convert diary file to html without any extra images
     populate_tmp()
     return generic_test(
         mode,
         True,
         'test_09_gallery',
-        '--gallery tmp --diary true'
+        f'--gallery tmp --diary true --mode {mode_galerie}'
     )
 
 
-def test_10_gallery(mode):
+def test_10_gallery(mode, mode_galerie):
     # convert diary file to html adding images from sourcedir at dates of diary
     populate_tmp()
     return generic_test(
         mode,
         True,
         'test_10_gallery',
-        '--gallery tmp --diary true --source . --dates diary'
+        f'--gallery tmp --diary true --source . --dates diary --mode {mode_galerie}'
     )
 
 
-def test_11_gallery(mode):
+def test_11_gallery(mode, mode_galerie):
     # convert diary file to html adding images from sourcedir for all dates from source
     populate_tmp()
     return generic_test(
         mode,
         True,
         'test_11_gallery',
-        '--gallery tmp --diary true --source .'
+        f'--gallery tmp --diary true --source . --mode {mode_galerie}'
     )
 
 
-def test_12_gallery(mode):
+def test_12_gallery(mode, mode_galerie):
     # convert diary file to html adding images from sourcedir for a selection of dates
     populate_tmp()
     return generic_test(
         mode,
         True,
         'test_12_gallery',
-        '--gallery tmp --diary true --source . --dates 20000101-20000105'
+        f'--gallery tmp --diary true --source . --dates 20000101-20000105 --mode {mode_galerie}'
     )
 
 
-def test_13_gallery(mode):
+def test_13_gallery(mode, mode_galerie):
     # convert diary file to html adding images from sourcedir at dates of diary
     populate_tmp()
     return generic_test(
         mode,
         True,
         'test_13_gallery',
-        '--gallery tmp --diary true --source subdir --dates source  --recursive true'
+        f'--gallery tmp --diary true --source subdir --dates source  --recursive true --mode {mode_galerie}'
     )
 
 
-def test_gitpages(mode):
+def test_gitpages(mode, mode_galerie):
     # create gallery compatible with github pages
     reset_tmp()
     return generic_test(
         mode,
         True,
         'test_gitpages',
-        '--gallery tmp --source . --bydir true --github_pages true'
+        f'--gallery tmp --source . --bydir true --github_pages true --mode {mode_galerie}'
     )
 
 
-def test_17_gallery(mode):
+def test_17_gallery(mode, mode_galerie):
     # create gallery with a name different from default
     populate_tmp()
     return generic_test(
         mode,
         True,
         'test_17_gallery',
-        '--gallery tmp/gallery.htm --source .'
+        f'--gallery tmp/gallery.htm --source . --mode {mode_galerie}'
     )
 
 
-def test_diary_file_idempotence(mode):
+def test_diary_file_idempotence(mode, mode_galerie):
     reset_tmp()
     if mode == 'ref':
         return None
     else:
-        galerie.main('--idem . --dest tmp')
+        galerie.main(f'--idem . --dest tmp --mode {mode_galerie}')
         return file_compare('index.md', 'tmp/index.md')
 
 
-def test_idempotence_no_md_file(mode):
+def test_idempotence_no_md_file(mode, mode_galerie):
     reset_tmp()
     try:
-        galerie.main('--idem tmp')
+        galerie.main(f'--idem tmp --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('File not found')
 
 
-def test_create(mode):
+def test_create(mode, mode_galerie):
     # test diary file creation
     reset_tmp()
-    galerie.main('--create tmp --source . ')
+    galerie.main(f'--create tmp --source .  --mode {mode_galerie}')
     if mode == 'ref':
         return shutil.copyfile('tmp/index.md', 'reference/index-create-base.md')
     else:
         return file_compare('reference/index-create-base.md', 'tmp/index.md')
 
 
-def test_create_date(mode):
+def test_create_date(mode, mode_galerie):
     # test diary file creation with date range
     reset_tmp()
-    galerie.main('--create tmp --source . --dates 20000101-20000110')
+    galerie.main(f'--create tmp --source . --dates 20000101-20000110 --mode {mode_galerie}')
     if mode == 'ref':
         return shutil.copyfile('tmp/index.md', 'reference/index-create-dates.md')
     else:
         return file_compare('reference/index-create-dates.md', 'tmp/index.md')
 
 
-def test_dates_1(mode):
+def test_dates_1(mode, mode_galerie):
     try:
-        galerie.main('--gallery tmp --source . --dates 20200230-20201231')
+        galerie.main(f'--gallery tmp --source . --dates 20200230-20201231 --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('Incorrect date format')
 
 
-def test_dates_2(mode):
+def test_dates_2(mode, mode_galerie):
     try:
-        galerie.main('--gallery tmp --source . --dates foobar')
+        galerie.main(f'--gallery tmp --source . --dates foobar --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('Incorrect date format')
 
 
-def test_dates_3(mode):
+def test_dates_3(mode, mode_galerie):
     try:
-        galerie.main('--create tmp --dates diary')
+        galerie.main(f'--create tmp --dates diary --mode {mode_galerie}')
         return False
     except SystemExit as exception:
         return exception.args[0] == galerie.errorcode('Incorrect date format')
@@ -612,6 +612,12 @@ def main():
         if sys.argv[1:] and sys.argv[1] != 'abort':
             pref_testfunctions = sys.argv[1]
 
+    # -------------------------------------------------------------------------
+    # Spécifier le mode de calcul dans galerie (legacy, jinja, full). A la main
+    # pour l'instant, pas sür de maintenir après stabilisation galerie.
+    mode_galerie = 'jinja'
+    # -------------------------------------------------------------------------
+
     if os.path.exists('tmp'):
         shutil.rmtree('tmp')
     os.mkdir('tmp')
@@ -619,14 +625,14 @@ def main():
     if mode == 'ref':
         for name, test in testfunctions(pref_testfunctions):
             print(f'{colorama.Fore.YELLOW}Test: {name}{colorama.Style.RESET_ALL}')
-            test('ref')
+            test('ref', mode_galerie)
         shutil.rmtree('tmp')
     else:
         nbtest = len(testfunctions(pref_testfunctions))
         nbcorrect = 0
         for name, test in testfunctions(pref_testfunctions):
             print(f'{colorama.Fore.YELLOW}Test: {name}{colorama.Style.RESET_ALL}')
-            if test('go'):
+            if test('go', mode_galerie):
                 nbcorrect += 1
             elif sys.argv[1:] and sys.argv[1] == 'abort':
                 break
