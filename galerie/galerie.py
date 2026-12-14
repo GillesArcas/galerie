@@ -973,7 +973,8 @@ def create_thumbnail_subdir(subdir_name, thumb_name, size, items, thumbdir):
         img2 = img2.crop(cropdim)
         img.paste(img2, (offsetx[col], offsety[row]))
 
-    if os.path.exists(thumb_name):
+    # TODO: virer la comparaison si confirmation que ça sert à rien
+    if 0 and os.path.exists(thumb_name):
         # test if the generated thumbnail is identical to the one already on disk
         imgref = Image.open(thumb_name)
 
