@@ -31,10 +31,9 @@ import jinja2
 import markdown
 from markupsafe import Markup
 import colorama
+from colorama import Fore, Style
 import PIL
 from PIL import Image, ImageDraw, ImageChops
-from colorama import Fore, Style
-from icecream import ic
 from bs4 import BeautifulSoup
 
 
@@ -615,7 +614,7 @@ def compose_html_jinja(args, posts, title):
     file_loader = jinja2.FileSystemLoader(os.path.dirname(__file__))
     env = jinja2.Environment(loader=file_loader, autoescape=jinja2.select_autoescape(['html', 'xml']))
     env.filters['markdown'] = md_filter
-    template = 'template.htm' if args.mode == 'jinja' else 'template-select5.htm'
+    template = 'template-legacy.htm' if args.mode == 'jinja' else 'template.htm'
     template = env.get_template(template)
 
     if args.select is None:
@@ -817,11 +816,21 @@ def make_video_info(filename, info_fullname):
 def parse_ffprobe_output(ffprobe_output):
     # parse first channel data and last line for duration
     match = re.match(r'(\d+),(\d+),(\d+)/(\d+),(\d+/\d+).*\s(\d+\.\d+)', ffprobe_output, re.DOTALL)
-    width = int(match.group(1))
-    height = int(match.group(2))
-    fps = round(int(match.group(3)) / int(match.group(4)), 1)
-    duration = round(float(match.group(6)))
-    return width, height, fps, duration
+    if not match:
+        match = re.match(r'(\d+),(\d+),(\d+)/(\d+),(\d+/\d+)', ffprobe_output, re.DOTALL)
+        if not match:
+            return 1, 1, 0, 0
+        else:
+            width = int(match[1])
+            height = int(match[2])
+            fps = round(int(match[3]) / int(match[4]), 1)
+            return width, height, fps, 0
+    else:
+        width = int(match[1])
+        height = int(match[2])
+        fps = round(int(match[3]) / int(match[4]), 1)
+        duration = round(float(match.group(6)))
+        return width, height, fps, duration
 
 
 def format_video_info(date, time, width, height, size, duration, fps):
@@ -1952,6 +1961,11 @@ def setup_part2(args):
         if not os.path.exists(photoboxdir):
             photoboxsrc = os.path.join(os.path.dirname(__file__), 'photobox')
             shutil.copytree(photoboxsrc, photoboxdir)
+
+        glightboxdir = os.path.join(args.dest, 'glightbox')
+        if not os.path.exists(glightboxdir):
+            glightboxsrc = os.path.join(os.path.dirname(__file__), 'glightbox')
+            shutil.copytree(glightboxsrc, glightboxdir)
 
     if args.dates:
         if not(args.gallery or args.create):
