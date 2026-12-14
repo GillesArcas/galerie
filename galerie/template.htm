@@ -1,0 +1,355 @@
+{#-- Contexte attendu : title, posts, args, filtre markdown, module os -------#}
+
+{#-- thumbnail --------------------------------------------------------------#}
+
+{% macro thumbnail(item, args) %}
+{% set descr = item.descr if args.thumbnails.media_description else "" %}
+<img src="{{ item.thumb }}" width="{{ item.thumbsize[0] }}" height="{{ item.thumbsize[1] }}" alt="{{ item.caption or '' }}" title="{{ descr }}" loading="lazy">
+{% endmacro %}
+
+{#-- figure : une vignette cliquable, avec légende optionnelle ---------------#}
+{#   --r = rapport largeur/hauteur, --w = largeur native de la vignette       #}
+
+{% macro figure(item, href, args, video=false, caption=true, pick=none, checked=false) %}
+{% set w = item.thumbsize[0] %}{% set h = item.thumbsize[1] %}
+<figure style="--r:{{ ((w / h) if h else 1) | round(3) }};--w:{{ w }}px">
+<a href="{{ href }}"{% if video %} rel="video"{% endif %}>{{ thumbnail(item, args) }}</a>
+{% if pick %}<label class="pick"><input type="checkbox" value="{{ pick | e }}"{{ ' checked' if checked else '' }} aria-label="Sélectionner cette image"><span></span></label>{% endif %}
+{% if caption and item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}
+</figure>
+{% endmacro %}
+
+{#-- PostSubdir_to_html_dcim ------------------------------------------------#}
+
+{% macro PostSubdir_to_html_dcim(item, args) %}
+{% set w = item.thumbsize[0] %}{% set h = item.thumbsize[1] %}
+<figure class="folder" style="--r:{{ ((w / h) if h else 1) | round(3) }};--w:{{ w }}px">
+<a href="{{ os.path.basename(item.htmname) }}"><img src="{{ item.thumb }}" width="{{ w }}" height="{{ h }}" alt="{{ item.caption or '' }}" loading="lazy"></a>
+{% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}
+</figure>
+{% endmacro %}
+
+{#-- PostItem_to_html_post (médias du blog, avec légende) -------------------#}
+
+{% macro PostItem_to_html_post(item, args) %}
+{% set kind = item.__class__.__name__ %}
+{% if kind == "PostImage" %}{{ figure(item, item.uri, args) }}
+{% elif kind == "PostVideo" %}{{ figure(item, item.uri, args, true) }}
+{% elif kind == "PostSubdir" %}{{ PostSubdir_to_html_dcim(item, args) }}
+{% endif %}
+{% endmacro %}
+
+{#-- PostItem_to_html_dcim (médias du répertoire, sans légende) -------------#}
+
+{% macro PostItem_to_html_dcim(item, args, pick=false) %}
+{% set kind = item.__class__.__name__ %}
+{# Mode sélection : la case porte le chemin complet du média (premier attribut trouvé
+   ci-dessous, à ADAPTER à vos objets). Elle est cochée si le nom du fichier (nom.ext)
+   figure dans la liste `selection`. #}
+{% set path = ((item.fullpath or item.fullname or item.path or item.relative_url) | string) if pick else none %}
+{% set checked = pick and (os.path.basename(item.relative_url) in selection) %}
+{% if kind == "PostImage" %}{{ figure(item, item.relative_url, args, false, false, path, checked) }}
+{% elif kind == "PostVideo" %}{{ figure(item, item.relative_url, args, true, false, path, checked) }}
+{% endif %}
+{% endmacro %}
+
+{#-- Post_to_html_diary -----------------------------------------------------#}
+
+{% macro Post_to_html_diary(post, posts, args) %}
+{% if not (post.ignore and not args.sourcedir) %}
+{% set medias = post.list_of_medias() %}
+{# Si l'auteur a choisi des photos pour le texte, le reste du jour est replié #}
+{% set fold = post.medias and medias and not post.extra %}
+<article class="entry{{ ' extra' if post.extra else '' }}">
+{% if args.daily_anchors and post.date is not none and post.daterank == 1 %}<a id="{{ post.date }}"></a>{% endif %}
+{{ post | markdown(posts, args) }}
+{% if post.medias %}
+<div class="gallery blog">{% for media in post.medias %}{{ PostItem_to_html_post(media, args) }}{% endfor %}</div>
+{% endif %}
+{% if medias %}
+{% set tag = 'details' if fold else 'div' %}
+<{{ tag }} class="dcim">
+{% if fold %}<summary>Photos du jour ({{ medias | length }})</summary>{% endif %}
+<div class="gallery">{% for media in medias %}{{ PostItem_to_html_dcim(media, args) }}{% endfor %}</div>
+</{{ tag }}>
+{% endif %}
+</article>
+{% endif %}
+{% endmacro %}
+
+{#-- Post_to_html_select : mode sélection d'images ---------------------------
+    Toutes les images du jour (dcim) ont une case à cocher ; celles dont le nom
+    (nom.ext) figure dans la liste `selection` sont cochées au départ. Pas d'étiquette de date. ---------------------#}
+
+{% macro Post_to_html_select(post, posts, args) %}
+{% set medias = post.list_of_medias() %}
+<article class="entry{{ ' extra' if post.extra else '' }}">
+{% if args.daily_anchors and post.date is not none and post.daterank == 1 %}<a id="{{ post.date }}"></a>{% endif %}
+{{ post | markdown(posts, args) }}
+{% if medias %}
+<div class="dcim">
+<div class="gallery">{% for media in medias %}{{ PostItem_to_html_dcim(media, args, true) }}{% endfor %}</div>
+</div>
+{% endif %}
+</article>
+{% endmacro %}
+
+{#-- Post_to_html_regular ---------------------------------------------------#}
+
+{% macro Post_to_html_regular(post, posts, args) %}
+{% set subdirs = post.list_of_subdirs() %}
+{% set medias = post.list_of_medias() %}
+<article class="entry">
+{% if post.text %}{{ post | markdown(posts, args) }}{% endif %}
+{% if subdirs %}
+<div class="tiles">{% for subdir in subdirs %}{{ PostSubdir_to_html_dcim(subdir, args) }}{% endfor %}</div>
+{% endif %}
+{% if medias %}
+<div class="gallery">{% for media in medias %}{{ PostItem_to_html_dcim(media, args) }}{% endfor %}</div>
+{% endif %}
+</article>
+{% endmacro %}
+
+{#-- Post_to_html -----------------------------------------------------------#}
+
+{% macro Post_to_html(post, posts, args) %}
+{% if selection is defined and selection is not none %}{{ Post_to_html_select(post, posts, args) }}
+{% elif args.diary %}{{ Post_to_html_diary(post, posts, args) }}
+{% else %}{{ Post_to_html_regular(post, posts, args) }}
+{% endif %}
+{% endmacro %}
+
+{#---------------------------------------------------------------------------#}
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b5394">
+<title>{{ title }}</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="glightbox/glightbox.min.css">
+<script src="glightbox/glightbox.min.js"></script>
+<style>
+:root {
+  --page:#e9eef1; --paper:#fff; --ink:#1f2a31; --muted:#5b6a74; --rule:#d6dee3; --accent:#0b5394;
+  --serif:Charter,"Iowan Old Style","Palatino Linotype",Georgia,"Noto Serif",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --measure:42rem;  /* largeur commune du texte et des galeries */
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark) {
+  :root { --page:#0e1418; --paper:#151d23; --ink:#e3eaee; --muted:#93a2ab; --rule:#26323a; --accent:#7cb9ea; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:1.0625rem/1.65 var(--serif); -webkit-text-size-adjust:100%; }
+.main { max-width:calc(var(--measure) + 2rem); margin:0 auto; background:var(--paper); min-height:100vh; }
+@media (min-width:1000px) {
+  .main { margin:2rem auto; min-height:0; border:1px solid var(--rule); border-radius:12px; overflow:hidden; }
+}
+
+/* texte */
+.masthead { padding:clamp(1.5rem,6vw,3.5rem) 1rem 1.25rem; }
+h1 { font:700 clamp(1.7rem,5vw,2.6rem)/1.15 var(--sans); letter-spacing:-.015em; margin:0; }
+h3 { font:700 1.3rem/1.3 var(--sans); margin:0 0 .5rem; }
+p, p.text { margin:0 0 .9em; }
+ul, ol { margin:0 0 .9em; padding-left:1.4rem; }
+blockquote { margin:0 0 .9em; padding-left:1rem; border-left:3px solid var(--rule); color:var(--muted); }
+a { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:.2em; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+/* entrées : texte et galeries ont la même largeur et le même bord gauche */
+.entry { padding:1.75rem 1rem; text-align:left; }
+.entry + .entry { border-top:1px solid var(--rule); }
+.extra > p.text:first-child { font:600 .95rem/1.4 var(--sans); color:var(--muted); margin-bottom:.5rem; }
+
+/* galeries : rangées justifiées. --row = hauteur visée d'une rangée ; --maxh = hauteur maximale
+   d'une vignette (une vignette n'est de toute façon jamais agrandie au-delà de sa taille
+   native --w). Une rangée qui ne peut pas se remplir dans ces limites (souvent la dernière)
+   reste alignée à gauche, plus courte. */
+.gallery, .tiles { display:flex; flex-wrap:wrap; align-items:flex-start; gap:.5rem; margin-top:1.1rem; --row:13rem; --maxh:16rem; }
+.dcim .gallery { --row:8rem; --maxh:10rem; margin-top:.25rem; }
+.tiles { --row:10rem; --maxh:12rem; }
+figure { position:relative; margin:0; min-width:0; max-width:min(var(--w), calc(var(--r) * var(--maxh)));
+  flex-grow:calc(var(--r) * 100); flex-shrink:1; flex-basis:calc(var(--r) * var(--row)); }
+figure img { display:block; width:100%; height:auto; border-radius:6px; background:var(--rule); }
+figure a { display:block; position:relative; text-decoration:none; }
+figure a:hover img { filter:brightness(1.07); }
+figure.folder img { border:1px solid var(--rule); }
+figcaption { padding:.4rem .15rem 0; font:.85rem/1.35 var(--sans); color:var(--muted); }
+a[rel=video]::after { content:""; position:absolute; inset:0; margin:auto; width:3rem; height:3rem; border-radius:50%;
+  background:rgb(0 0 0 / .55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center / 55% no-repeat; }
+@media (max-width:600px) { .gallery { --row:12rem; } .dcim .gallery { --row:7rem; } }
+
+/* photos du jour repliées */
+.dcim > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font:600 .9rem var(--sans); color:var(--accent); }
+
+/* séparation entre les images sélectionnées (blog) et la section « Photos du jour » */
+.gallery.blog + .dcim { margin-top:1.25rem; padding-top:.35rem; border-top:1px solid var(--rule); }
+
+/* sélecteur Full / Diary / Text (mode édition) */
+.modes { position:fixed; z-index:10; display:flex; padding:3px; border-radius:999px; background:var(--paper); border:1px solid var(--rule);
+  right:max(1rem,env(safe-area-inset-right)); bottom:max(1rem,env(safe-area-inset-bottom)); box-shadow:0 4px 18px rgb(0 0 0 / .18); font:600 .85rem var(--sans); }
+.modes button { min-height:40px; padding:0 .95rem; border:0; border-radius:999px; background:none; color:var(--ink); font:inherit; cursor:pointer; }
+.modes button[aria-pressed=true] { background:var(--accent); color:var(--paper); }
+[data-view=diary] :is(.dcim,.extra) { display:none; }
+[data-view=text] :is(.gallery,.dcim,.extra) { display:none; }
+
+/* mode sélection : case à cocher sur chaque image, barre Valider / Annuler */
+.pick { position:absolute; top:0; left:0; z-index:2; width:2.75rem; height:2.75rem; cursor:pointer; }
+.pick input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.pick span { position:absolute; top:.45rem; left:.45rem; width:1.5rem; height:1.5rem; border-radius:50%;
+  border:2px solid #fff; background:rgb(0 0 0 / .35); box-shadow:0 0 0 1px rgb(0 0 0 / .35); }
+.pick input:checked + span { background:#0b5394 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / 75% no-repeat; }
+.pick input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+figure:has(.pick input:checked) img { outline:3px solid #0b5394; outline-offset:-3px; }
+body.select { padding-bottom:calc(5rem + env(safe-area-inset-bottom)); }
+.sel-bar { position:fixed; z-index:10; left:0; right:0; bottom:0; padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));
+  background:var(--paper); border-top:1px solid var(--rule); font:600 .9rem var(--sans); }
+.sel-bar .in { display:flex; align-items:center; gap:.5rem; max-width:calc(var(--measure) + 2rem); margin:0 auto; }
+.sel-bar .count { flex:1; font-weight:500; color:var(--muted); }
+.sel-bar button { min-height:44px; padding:0 1.1rem; border:1px solid var(--rule); border-radius:999px; background:none; color:var(--ink); font:inherit; cursor:pointer; }
+.sel-bar button.ok { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+
+/* visionneuse GLightbox : description sous l'image, fond discret, masquée par défaut ;
+   le bouton « i » (ou la touche i) l'affiche */
+body .glightbox-container .gslide-description { background:rgb(255 255 255 / .08); }
+body .glightbox-container .gdesc-inner { padding:.55rem 1rem; }
+body .glightbox-container .gslide-desc, body .glightbox-container .gslide-title { color:rgb(255 255 255 / .85); font:.85rem/1.4 var(--sans); }
+body .glightbox-container:not(.show-info) .gslide-description { display:none; }
+body .glightbox-container .ginfo { position:absolute; z-index:99999; top:15px; right:55px; width:35px; height:35px; padding:0; border:0; border-radius:4px;
+  background:rgb(0 0 0 / .75); color:#fff; font:italic 700 1.15rem/1 Georgia,serif; cursor:pointer; }
+body .glightbox-container .ginfo[aria-pressed=true] { background:#0b5394; }
+
+@media print { .modes, .sel-bar { display:none; } .main { border:0; } }
+</style>
+</head>
+
+{% set select_mode = selection is defined and selection is not none %}
+<body data-view="full"{% if select_mode %} class="select"{% endif %}>
+{% if args.diary and args.sourcedir and not select_mode %}
+<div class="modes" role="group" aria-label="Affichage">
+<button type="button" data-view="full" aria-pressed="true">Full</button>
+<button type="button" data-view="diary" aria-pressed="false">Diary</button>
+<button type="button" data-view="text" aria-pressed="false">Text</button>
+</div>
+{% endif %}
+{% if select_mode %}
+<div class="sel-bar"><div class="in">
+<span class="count" role="status" aria-live="polite"></span>
+<button type="button" class="cancel">Annuler</button>
+<button type="button" class="ok">Valider</button>
+</div></div>
+{% endif %}
+
+<div class="main">
+<header class="masthead"><h1>{{ title }}</h1></header>
+{% for post in posts %}
+{{ Post_to_html(post, posts, args) }}
+{% endfor %}
+</div>
+
+<script>
+(function () {
+  /* une galerie GLightbox par bloc .gallery : la navigation reste dans le bloc */
+  document.querySelectorAll('.gallery').forEach(function (g, i) {
+    g.querySelectorAll('a').forEach(function (a) {
+      a.classList.add('glightbox');
+      a.dataset.gallery = 'g' + i;
+      /* la chaîne d'info des vignettes (title) devient la description sous l'image */
+      var img = a.querySelector('img');
+      if (img && img.title) a.dataset.description = img.title;
+    });
+  });
+  var box = GLightbox({
+    loop: {{ args.photobox.loop | tojson }},
+    zoomable: {{ args.photobox.zoomable | tojson }},
+    touchNavigation: true,
+    moreLength: 0   /* sur mobile, ne pas tronquer la description */
+  });
+
+  /* bouton « i » dans la visionneuse : affiche / masque la description (touche i aussi) */
+  function toggleInfo() {
+    var c = document.querySelector('.glightbox-container');
+    if (!c) return;
+    var on = c.classList.toggle('show-info');
+    var btn = c.querySelector('.ginfo');
+    if (btn) btn.setAttribute('aria-pressed', on);
+    window.dispatchEvent(new Event('resize'));   /* GLightbox ajuste la hauteur de l'image */
+  }
+  box.on('open', function () {
+    var c = document.querySelector('.glightbox-container');
+    if (!c || c.querySelector('.ginfo')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ginfo'; btn.textContent = 'i';
+    btn.setAttribute('aria-label', 'Afficher ou masquer les informations');
+    btn.setAttribute('aria-pressed', 'false');
+    /* GLightbox ferme la visionneuse sur un clic hors de l'image : on isole le bouton */
+    ['mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup'].forEach(function (type) {
+      btn.addEventListener(type, function (e) { e.stopPropagation(); });
+    });
+    btn.addEventListener('click', function (e) { e.stopPropagation(); toggleInfo(); });
+    c.appendChild(btn);
+  });
+  box.on('close', function () {
+    var c = document.querySelector('.glightbox-container');
+    if (!c) return;
+    c.classList.remove('show-info');
+    var btn = c.querySelector('.ginfo');
+    if (btn) btn.setAttribute('aria-pressed', 'false');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'i' && document.body.classList.contains('glightbox-open')) toggleInfo();
+  });
+
+  var buttons = document.querySelectorAll('.modes button');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.body.dataset.view = b.dataset.view;
+      buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    });
+  });
+{% if select_mode %}
+  /* mode sélection : Valider copie les chemins cochés (un par ligne), Annuler copie "cancel" */
+  var picks = Array.prototype.slice.call(document.querySelectorAll('.pick input'));
+  var status = document.querySelector('.sel-bar .count');
+  function selected() {
+    return picks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+  }
+  function count() {
+    var n = selected().length;
+    status.textContent = n === 0 ? 'Aucune sélection' : n + (n > 1 ? ' sélectionnées' : ' sélectionnée');
+  }
+  function copy(text, done) {
+    function fallback() {
+      var t = document.createElement('textarea');
+      t.value = text; t.setAttribute('readonly', '');
+      t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t);
+      done(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else { fallback(); }
+  }
+  picks.forEach(function (c) { c.addEventListener('change', count); });
+  document.querySelector('.sel-bar .ok').addEventListener('click', function () {
+    var s = selected();
+    copy(s.join('\n'), function (ok) {
+      status.textContent = ok ? 'Copié : ' + s.length + (s.length > 1 ? ' images' : ' image') : 'Copie impossible';
+    });
+  });
+  document.querySelector('.sel-bar .cancel').addEventListener('click', function () {
+    copy('cancel', function (ok) { status.textContent = ok ? 'Annulé (« cancel » copié)' : 'Copie impossible'; });
+  });
+  count();
+{% endif %}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+{#-- thumbnail --------------------------------------------------------------#}
+
+{% macro thumbnail(item, args) %}
+{% set descr = item.descr if args.thumbnails.media_description else "" %}
+<img src="{{item.thumb}}" width="{{item.thumbsize[0]}}" height="{{item.thumbsize[1]}}" title="{{descr}}" loading="lazy">
+{% endmacro %}
+
+{#-- PostImage_to_html_post -------------------------------------------------#}
+
+{% macro PostImage_to_html_post(item, args) %}
+{% if not item.caption %}
+<a href="{{item.uri}}">
+{{ thumbnail(item, args) }}
+</a>
+{% else %}
+<div style="display:inline-grid; margin-bottom:5px;">
+<a href="{{item.uri}}">
+{{ thumbnail(item, args) }}
+</a>
+<p>{{item.caption}}</p>
+</div>
+{% endif %}
+{% endmacro %}
+
+{#-- PostImage_to_html_dcim -------------------------------------------------#}
+
+{% macro PostImage_to_html_dcim(item, args) %}
+<a href="{{ item.relative_url }}">
+{{ thumbnail(item, args) }}
+</a>
+{% endmacro %}
+
+{#-- PostVideo_to_html_post -------------------------------------------------#}
+
+{% macro PostVideo_to_html_post(item, args) %}
+{% if not item.caption %}
+<a href="{{ item.uri }}" rel="video">
+{{ thumbnail(item, args) }}
+</a>
+{% else %}
+<div style="display:inline-grid; margin-bottom:5px;">
+<a href="{{ item.uri }}" rel="video">
+{{ thumbnail(item, args) }}
+</a>
+<p>{{ item.caption }}</p>
+</div>
+{% endif %}
+{% endmacro %}
+
+{#-- PostVideo_to_html_dcim -------------------------------------------------#}
+
+{% macro PostVideo_to_html_dcim(item, args) %}
+<a href="{{ item.relative_url }}" rel="video">
+{{ thumbnail(item, args) }}
+</a>
+{% endmacro %}
+
+{#-- PostSubdir_to_html_dcim ------------------------------------------------#}
+
+{% macro PostSubdir_to_html_dcim(item, args) %}
+{% set basename = os.path.basename(item.htmname) %}
+{% if not item.caption %}
+<a href="{{ basename }}">
+<img src="{{ item.thumb }}" width="{{ item.thumbsize[0] }}" height="{{ item.thumbsize[1] }}" style="border: 1px solid #C0C0C0;">
+</a>
+{% else %}
+<span style="background-color:#eee; margin-bottom: 8px; border: 1px solid #C0C0C0;">
+<a href="{{ basename }}">
+<img src="{{ item.thumb }}" width="{{ item.thumbsize[0] }}" height="{{ item.thumbsize[1] }}" style="border: 1px solid #C0C0C0;">
+</a>
+<p style="margin-left:2px;">{{ item.caption }}</p>
+</span>
+{% endif %}
+{% endmacro %}
+
+{#-- PostItem_to_html_post --------------------------------------------------#}
+
+{% macro PostItem_to_html_post(item, args) %}
+{% if item.__class__.__name__ == "PostImage" %}
+    {{ PostImage_to_html_post(item, args) }}
+{% elif item.__class__.__name__ == "PostVideo" %}
+    {{ PostVideo_to_html_post(item, args) }}
+{% elif item.__class__.__name__ == "PostSubdir" %}
+    {{ PostSubdir_to_html_dcim(item, args) }}
+{% endif %}
+{% endmacro %}
+
+{#-- PostItem_to_html_dcim --------------------------------------------------#}
+
+{% macro PostItem_to_html_dcim(item, args) %}
+{% if item.__class__.__name__ == "PostImage" %}
+    {{ PostImage_to_html_dcim(item, args) }}
+{% elif item.__class__.__name__ == "PostVideo" %}
+    {{ PostVideo_to_html_dcim(item, args) }}
+{% endif %}
+{% endmacro %}
+
+{#-- Post_to_html_diary -----------------------------------------------------#}
+
+{% macro Post_to_html_diary(post, posts, args) %}
+{% if post.ignore and not args.sourcedir %}
+{% else %}
+
+{% if post.extra %}
+<div class="extra">
+{% endif %}
+
+{% if args.daily_anchors and post.date is not none and post.daterank == 1 %}
+<a id="{{post.date}}"></a>
+{% endif %}
+
+{{ post | markdown(posts, args) }}
+
+{% if post.medias %}
+    <div id="gallery-blog-{{post.date}}-{{post.daterank}}">
+    {% for media in post.medias %}
+        {{ PostItem_to_html_post(media, args) }}
+    {% endfor %}
+    </div>
+{% endif %}
+
+{% set medias = post.list_of_medias() %}
+{% if medias %}
+    <div id="gallery-dcim-{{post.date}}-{{post.daterank}}">
+    <hr class="thin">
+    {% for media in medias %}
+        {{ PostItem_to_html_dcim(media, args) }}
+    {% endfor %}
+    </div>
+{% endif %}
+
+<hr class="thin">
+{% if post.extra %}
+</div>
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{#-- Post_to_html_regular ---------------------------------------------------#}
+
+{% macro Post_to_html_regular(post, posts, args) %}
+
+{% if post.text %}
+    {{ post | markdown(posts, args) }}
+{% endif %}
+
+{% if post.dcim %}
+<hr class="thin">
+{% endif %}
+
+{% for subdir in post.list_of_subdirs() %}
+    {{ PostSubdir_to_html_dcim(subdir, args) }}
+{% endfor %}
+
+{% set medias = post.list_of_medias() %}
+{% if medias %}
+    <div id="gallery-dcim-{{post.date}}-{{post.daterank}}">
+    {#<hr class="thin">#}
+    {% for media in medias %}
+        {{ PostItem_to_html_dcim(media, args) }}
+    {% endfor %}
+    </div>
+{% endif %}
+
+<hr class="thin">
+{% endmacro %}
+
+{#-- Post_to_html -----------------------------------------------------------#}
+
+{% macro Post_to_html(post, posts, args) %}
+    {% if args.diary %}
+        {{ Post_to_html_diary(post, posts, args) }}
+    {% else %}
+        {{ Post_to_html_regular(post, posts, args) }}
+    {% endif %}
+{% endmacro %}
+
+{#-- gallery_call -----------------------------------------------------------#}
+
+{% macro gallery_call(args, gallery_id) %}
+{#-
+$('#{{ gallery_id }}').photobox('a', {
+loop:{{ args.photobox.loop | tojson}},
+thumbs:{{ args.photobox.thumbs | tojson}},
+autoplay:{{ args.photobox.autoplay | tojson}},
+time:{{ args.photobox.time }},
+zoomable:{{ args.photobox.zoomable | tojson}},
+rotatable:{{ args.photobox.rotatable | tojson}},
+wheelNextPrev:{{ args.photobox.wheelNextPrev | tojson}}
+});-#}
+$('#{{ gallery_id }}').photobox('a', {loop:{{ args.photobox.loop | tojson}},thumbs:{{ args.photobox.thumbs | tojson}},autoplay:{{ args.photobox.autoplay | tojson}},time:{{ args.photobox.time }},zoomable:{{ args.photobox.zoomable|tojson}},rotatable:{{ args.photobox.rotatable | tojson}},wheelNextPrev:{{ args.photobox.wheelNextPrev | tojson}}});
+{% endmacro %}
+
+{#---------------------------------------------------------------------------#}
+
+<!doctype html>
+<html>
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>{{title}}</title>
+    <link rel="icon" href="favicon.ico">
+    <meta name="viewport" content="width=device-width">
+    <link rel="stylesheet" href="photobox/photobox.css">
+    <script src="photobox/jquery.min.js"></script>
+    <script src="photobox/jquery.photobox.js"></script>
+
+{# caption image style #}
+<style>
+    span { display:inline-table; }
+ </style>
+<style>
+body {
+  font: normal 14px Verdana, Arial, sans-serif;
+  background-color: #eeeeee;
+}
+div.main {
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 10px;
+  padding-right: 10px;
+  box-shadow: 1px 1px 3px 3px #d0d0d0;
+  background-color: white;
+}
+p { margin-top:0px; margin-bottom:0px; }
+p.text { margin-top:0px; margin-bottom:0px; padding-bottom: 5px }
+h3 { font-size: 100%; font-weight: bold; margin-top:0px; margin-bottom:0px; }
+a:link, a:visited {
+  color:#0B5394;
+  text-decoration:none;
+}
+a:hover {
+  color:#000000;
+  text-decoration:none;
+}
+ul {
+  margin: 10px;
+  padding: 0;
+}
+hr.thin {
+  border: none;
+  border-top: 1px solid #C0C0C0;
+}
+</style>
+</head>
+
+<body>
+<div class="main">
+
+{% if args.diary %}
+{% if args.sourcedir %}
+<button id="btn_full" type="button" style="position: fixed; width: 50px; top: 20px; right: 20px; background-color:white">Full</button>
+<button id="btn_blog" type="button" style="position: fixed; width: 50px; top: 40px; right: 20px; background-color:white">Diary</button>
+<button id="btn_text" type="button" style="position: fixed; width: 50px; top: 60px; right: 20px; background-color:white">Text</button>
+<script>
+$('#btn_full').click(function() {
+    $("[id^=gallery-blog]").show();
+    $("[id^=gallery-dcim]").show();
+    $("div.extra").show();
+});
+$('#btn_text').click(function() {
+    $("[id^=gallery-blog]").hide();
+    $("[id^=gallery-dcim]").hide();
+    $("div.extra").hide();
+});
+$('#btn_blog').click(function() {
+    $("[id^=gallery-blog]").show();
+    $("[id^=gallery-dcim]").hide();
+    $("div.extra").hide();
+});
+</script>
+{% endif %}
+{% endif %}
+
+{% for post in posts %}
+    {{ Post_to_html(post, posts, args) }}
+{% endfor %}
+
+<script>
+{%- for post in posts -%}
+    {%- if post.medias -%}
+        {%- set gallery_id = 'gallery-blog-' ~ post.date ~ '-' ~ post.daterank -%}
+        {{ gallery_call(args, gallery_id) }}
+    {%- endif -%}
+    {%- if post.dcim -%}
+        {%- set gallery_id = 'gallery-dcim-' ~ post.date ~ '-' ~ post.daterank -%}
+        {{ gallery_call(args, gallery_id) }}
+    {%- endif -%}
+{%- endfor -%}
+</script>
+
+</div>
+</body>
+</html>
