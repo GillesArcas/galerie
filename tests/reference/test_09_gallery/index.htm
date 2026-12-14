@@ -1,19 +1,22 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
-
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>Test</title>
-    <link rel="icon" href="favicon.ico">
-    <meta name="viewport" content="width=device-width">
-    <link rel="stylesheet" href="photobox/photobox.css">
-    <script src="photobox/jquery.min.js"></script>
-    <script src="photobox/jquery.photobox.js"></script>
-<style>
-    span { display:inline-table; }
- </style>
-<style>
-body {
+ <head>
+  <meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+  <title>
+   Test
+  </title>
+  <link href="favicon.ico" rel="icon"/>
+  <meta content="width=device-width" name="viewport"/>
+  <link href="photobox/photobox.css" rel="stylesheet"/>
+  <script src="photobox/jquery.min.js">
+  </script>
+  <script src="photobox/jquery.photobox.js">
+  </script>
+  <style>
+   span { display:inline-table; }
+  </style>
+  <style>
+   body {
   font: normal 14px Verdana, Arial, sans-serif;
   background-color: #eeeeee;
 }
@@ -45,83 +48,120 @@ hr.thin {
   border: none;
   border-top: 1px solid #C0C0C0;
 }
-</style>
-
-</head>
-
-<body>
-<div class="main">
-<h3>Un titre</h3>
-<p class="text">Du texte. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-<hr class="thin">
-
-<h3>Un titre</h3>
-<p class="text">Du texte sur plusieurs paragraphes. Lorem ipsum dolor sit amet, consectetur
+  </style>
+ </head>
+ <body>
+  <div class="main">
+   <h3>
+    Un titre
+   </h3>
+   <p class="text">
+    Du texte. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+eiusmod tempor incididunt ut labore et dolore magna aliqua.
+   </p>
+   <hr class="thin"/>
+   <h3>
+    Un titre
+   </h3>
+   <p class="text">
+    Du texte sur plusieurs paragraphes. Lorem ipsum dolor sit amet, consectetur
 adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
-aliqua.</p>
-<p class="text">Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
-aliquip ex ea commodo consequat.</p>
-<hr class="thin">
-
-<p class="text">Une image sans légende.</p>
-<div id="gallery-blog-20000105-1">
-<a href="OCT_20000105_000000.jpg"><img src=".thumbnails/post-OCT_20000105_000000.jpg.jpg" width="400" height="250" title="OCT_20000105_000000.jpg: 20000105 000000, dim=640x400, 0.0 MB" loading="lazy"></a>
-</div>
-<hr class="thin">
-
-<p class="text">Une image avec légende.</p>
-<div id="gallery-blog-20000106-1">
-<div style="display:inline-grid; margin-bottom:5px;">
-<a href="OCT_20000106_000000.jpg"><img src=.thumbnails/post-OCT_20000106_000000.jpg.jpg width="400" height="270" title="OCT_20000106_000000.jpg: 20000106 000000, dim=640x432, 0.0 MB"></a>
-<p>Une pieuvre</p>
-</div>
-</div>
-<hr class="thin">
-
-<p class="text">Un deuxième enregistrement pour la même date. Seulement le premier
-enregistrement avec la même date sera associé aux médias de cette date.</p>
-<hr class="thin">
-
-<p class="text">Plusieurs images et deux vidéos.</p>
-<div id="gallery-blog-20000107-1">
-<div style="display:inline-grid; margin-bottom:5px;">
-<a href="OCT_20000107_000000.jpg"><img src=.thumbnails/post-OCT_20000107_000000.jpg.jpg width="400" height="324" title="OCT_20000107_000000.jpg: 20000107 000000, dim=640x518, 0.0 MB"></a>
-<p>Une pieuvre</p>
-</div>
-<a href="VID_20000107_000000.mp4" rel="video"><img src=".thumbnails/post-VID_20000107_000000.mp4.jpg" width="400" height="225" title="VID_20000107_000000.mp4: 20000107 000000, dim=480x270, m:s=00:08, fps=30.0, 0.9 MB"></a>
-<div style="display:inline-grid; margin-bottom:5px;">
-<a href="VID_20000107_000001.mp4" rel="video"><img src=.thumbnails/post-VID_20000107_000001.mp4.jpg width="400" height="400" title="VID_20000107_000001.mp4: 20000107 000001, dim=320x320, m:s=00:20, fps=30.0, 1.0 MB"></a>
-<p>Une vidéo avec une légende</p>
-</div>
-<div style="display:inline-grid; margin-bottom:5px;">
-<a href="OCT_20000107_000001.jpg"><img src=.thumbnails/post-OCT_20000107_000001.jpg.jpg width="266" height="400" title="OCT_20000107_000001.jpg: 20000107 000001, dim=426x640, 0.0 MB"></a>
-<p>Une autre pieuvre</p>
-</div>
-<a href="OCT_20000107_000002.jpg"><img src=".thumbnails/post-OCT_20000107_000002.jpg.jpg" width="400" height="237" title="OCT_20000107_000002.jpg: 20000107 000002, dim=640x379, 0.0 MB" loading="lazy"></a>
-</div>
-<hr class="thin">
-
-<div id="gallery-blog-20000108-1">
-<div style="display:inline-grid; margin-bottom:5px;">
-<a href="OCT_20000108_000000.jpg"><img src=.thumbnails/post-OCT_20000108_000000.jpg.jpg width="266" height="400" title="OCT_20000108_000000.jpg: 20000108 000000, dim=426x640, 0.0 MB"></a>
-<p>Pas de texte</p>
-</div>
-<a href="OCT_20000108_000001.jpg"><img src=".thumbnails/post-OCT_20000108_000001.jpg.jpg" width="400" height="267" title="OCT_20000108_000001.jpg: 20000108 000001, dim=640x427, 0.1 MB" loading="lazy"></a>
-</div>
-<hr class="thin">
-
-<p class="text">L'enregistrement suivant est vide.</p>
-<hr class="thin">
-
-<hr class="thin">
-
-<script>
-$('#gallery-blog-20000105-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-blog-20000106-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-blog-20000107-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-$('#gallery-blog-20000108-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-</script>
-</div>
-</body>
+aliqua.
+   </p>
+   <p class="text">
+    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
+aliquip ex ea commodo consequat.
+   </p>
+   <hr class="thin"/>
+   <p class="text">
+    Une image sans légende.
+   </p>
+   <div id="gallery-blog-20000105-1">
+    <a href="OCT_20000105_000000.jpg">
+     <img height="250" loading="lazy" src=".thumbnails/post-OCT_20000105_000000.jpg.jpg" title="OCT_20000105_000000.jpg: 20000105 000000, dim=640x400, 0.0 MB" width="400"/>
+    </a>
+   </div>
+   <hr class="thin"/>
+   <p class="text">
+    Une image avec légende.
+   </p>
+   <div id="gallery-blog-20000106-1">
+    <div style="display:inline-grid; margin-bottom:5px;">
+     <a href="OCT_20000106_000000.jpg">
+      <img height="270" loading="lazy" src=".thumbnails/post-OCT_20000106_000000.jpg.jpg" title="OCT_20000106_000000.jpg: 20000106 000000, dim=640x432, 0.0 MB" width="400"/>
+     </a>
+     <p>
+      Une pieuvre
+     </p>
+    </div>
+   </div>
+   <hr class="thin"/>
+   <p class="text">
+    Un deuxième enregistrement pour la même date. Seulement le premier
+enregistrement avec la même date sera associé aux médias de cette date.
+   </p>
+   <hr class="thin"/>
+   <p class="text">
+    Plusieurs images et deux vidéos.
+   </p>
+   <div id="gallery-blog-20000107-1">
+    <div style="display:inline-grid; margin-bottom:5px;">
+     <a href="OCT_20000107_000000.jpg">
+      <img height="324" loading="lazy" src=".thumbnails/post-OCT_20000107_000000.jpg.jpg" title="OCT_20000107_000000.jpg: 20000107 000000, dim=640x518, 0.0 MB" width="400"/>
+     </a>
+     <p>
+      Une pieuvre
+     </p>
+    </div>
+    <a href="VID_20000107_000000.mp4" rel="video">
+     <img height="225" loading="lazy" src=".thumbnails/post-VID_20000107_000000.mp4.jpg" title="VID_20000107_000000.mp4: 20000107 000000, dim=480x270, m:s=00:08, fps=30.0, 0.9 MB" width="400"/>
+    </a>
+    <div style="display:inline-grid; margin-bottom:5px;">
+     <a href="VID_20000107_000001.mp4" rel="video">
+      <img height="400" loading="lazy" src=".thumbnails/post-VID_20000107_000001.mp4.jpg" title="VID_20000107_000001.mp4: 20000107 000001, dim=320x320, m:s=00:20, fps=30.0, 1.0 MB" width="400"/>
+     </a>
+     <p>
+      Une vidéo avec une légende
+     </p>
+    </div>
+    <div style="display:inline-grid; margin-bottom:5px;">
+     <a href="OCT_20000107_000001.jpg">
+      <img height="400" loading="lazy" src=".thumbnails/post-OCT_20000107_000001.jpg.jpg" title="OCT_20000107_000001.jpg: 20000107 000001, dim=426x640, 0.0 MB" width="266"/>
+     </a>
+     <p>
+      Une autre pieuvre
+     </p>
+    </div>
+    <a href="OCT_20000107_000002.jpg">
+     <img height="237" loading="lazy" src=".thumbnails/post-OCT_20000107_000002.jpg.jpg" title="OCT_20000107_000002.jpg: 20000107 000002, dim=640x379, 0.0 MB" width="400"/>
+    </a>
+   </div>
+   <hr class="thin"/>
+   <div id="gallery-blog-20000108-1">
+    <div style="display:inline-grid; margin-bottom:5px;">
+     <a href="OCT_20000108_000000.jpg">
+      <img height="400" loading="lazy" src=".thumbnails/post-OCT_20000108_000000.jpg.jpg" title="OCT_20000108_000000.jpg: 20000108 000000, dim=426x640, 0.0 MB" width="266"/>
+     </a>
+     <p>
+      Pas de texte
+     </p>
+    </div>
+    <a href="OCT_20000108_000001.jpg">
+     <img height="267" loading="lazy" src=".thumbnails/post-OCT_20000108_000001.jpg.jpg" title="OCT_20000108_000001.jpg: 20000108 000001, dim=640x427, 0.1 MB" width="400"/>
+    </a>
+   </div>
+   <hr class="thin"/>
+   <p class="text">
+    L'enregistrement suivant est vide.
+   </p>
+   <hr class="thin"/>
+   <hr class="thin"/>
+   <script>
+    $('#gallery-blog-20000105-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true,rotatable:true,wheelNextPrev:true});
+$('#gallery-blog-20000106-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true,rotatable:true,wheelNextPrev:true});
+$('#gallery-blog-20000107-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true,rotatable:true,wheelNextPrev:true});
+$('#gallery-blog-20000108-1').photobox('a', {loop:false,thumbs:false,autoplay:false,time:3000,zoomable:true,rotatable:true,wheelNextPrev:true});
+   </script>
+  </div>
+ </body>
 </html>

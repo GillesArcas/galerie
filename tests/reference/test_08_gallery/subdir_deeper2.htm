@@ -1,19 +1,21 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
-
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title></title>
-    <link rel="icon" href="favicon.ico">
-    <meta name="viewport" content="width=device-width">
-    <link rel="stylesheet" href="photobox/photobox.css">
-    <script src="photobox/jquery.min.js"></script>
-    <script src="photobox/jquery.photobox.js"></script>
-<style>
-    span { display:inline-table; }
- </style>
-<style>
-body {
+ <head>
+  <meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+  <title>
+  </title>
+  <link href="favicon.ico" rel="icon"/>
+  <meta content="width=device-width" name="viewport"/>
+  <link href="photobox/photobox.css" rel="stylesheet"/>
+  <script src="photobox/jquery.min.js">
+  </script>
+  <script src="photobox/jquery.photobox.js">
+  </script>
+  <style>
+   span { display:inline-table; }
+  </style>
+  <style>
+   body {
   font: normal 14px Verdana, Arial, sans-serif;
   background-color: #eeeeee;
 }
@@ -45,19 +47,18 @@ hr.thin {
   border: none;
   border-top: 1px solid #C0C0C0;
 }
-</style>
-
-</head>
-
-<body>
-<div class="main">
-<hr class="thin">
-<a href="subdir_deeper2_deepest.htm"><img src=".thumbnails/dcim-subdir_deeper2_deepest.jpg" width="300" height="225" style="border: 1px solid #C0C0C0;"></a>
-<hr class="thin">
-
-<script>
-$('#gallery-dcim-00000000-0').photobox('a', {loop:true,thumbs:false,autoplay:false,time:2000,zoomable:true ,rotatable:true,wheelNextPrev:true});
-</script>
-</div>
-</body>
+  </style>
+ </head>
+ <body>
+  <div class="main">
+   <hr class="thin"/>
+   <a href="subdir_deeper2_deepest.htm">
+    <img height="225" src=".thumbnails/dcim-subdir_deeper2_deepest.jpg" style="border: 1px solid #C0C0C0;" width="300"/>
+   </a>
+   <hr class="thin"/>
+   <script>
+    $('#gallery-dcim-00000000-0').photobox('a', {loop:true,thumbs:false,autoplay:false,time:2000,zoomable:true,rotatable:true,wheelNextPrev:true});
+   </script>
+  </div>
+ </body>
 </html>
